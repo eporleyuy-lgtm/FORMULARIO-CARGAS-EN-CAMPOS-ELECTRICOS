@@ -122,6 +122,10 @@
       padding: 8px 14px;
       font-weight: 600;
     }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
     button.primary {
       background: var(--accent);
       color: #ffffff;
@@ -310,6 +314,17 @@
       user-select: all;
     }
 
+    .sheet-status {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .sheet-status.sending { background: var(--accent-soft); color: var(--accent); }
+    .sheet-status.ok { background: var(--ok-bg); color: var(--ok); }
+    .sheet-status.err { background: var(--err-bg); color: var(--err); }
+
     .hidden-by-mode { display: none !important; }
     .note-muted { font-size: 0.86rem; color: var(--muted); }
   </style>
@@ -402,13 +417,14 @@
       <div id="questionsContainer"></div>
 
       <div class="actions-inline">
-        <button type="button" class="primary" id="btnSubmit">Cerrar y evaluar formulario</button>
+        <button type="button" class="primary" id="btnSubmit">Cerrar, registrar y evaluar</button>
         <button type="button" id="btnReset">Reiniciar respuestas</button>
       </div>
 
       <div class="summary-box" id="summaryBox">
         <h3>Comprobante de cierre para Google Classroom</h3>
         <div id="summaryDetails"></div>
+        <div id="sheetSyncStatus" class="sheet-status sending">Preparando envío a hoja de cálculo...</div>
         <div class="actions-inline">
           <button type="button" class="primary" id="btnDownloadTicket">Descargar ticket de salida (PNG)</button>
           <button type="button" id="btnCopyCode">Copiar código de cierre</button>
@@ -419,6 +435,8 @@
 
   <script>
     (function () {
+      const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxdB15oQsI2UJ0mt4m710JbOxuu3plpWkog9Nu4Z5BQ8L6Xlcxqs2BBm6UIlMIcKOXqow/exec";
+
       // Imágenes vectoriales SVG integradas como data URI: líneas de campo con flecha en el centro
       const IMG_FIELD_HORIZONTAL = "data:image/svg+xml;utf8," + encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260">
@@ -709,6 +727,43 @@
         });
       }
 
+      async function sendToGoogleSheet() {
+        const statusEl = document.getElementById("sheetSyncStatus");
+        statusEl.className = "sheet-status sending";
+        statusEl.textContent = "Registrando respuestas en la hoja de cálculo de respaldo...";
+
+        const answersSummary = state.answersLog
+          .map((item) => `P${item.num}: ${item.studentAnswer} [${item.isCorrect ? "OK" : "REV"}]`)
+          .join(" | ");
+
+        const payload = {
+          studentName: state.studentName || "Sin registro",
+          group: state.group || "No especificado",
+          orientation: state.orientation || "General",
+          activityName: state.activityName,
+          autoGrade: state.autoGrade,
+          scoreTen: formatDecimal(state.scoreTen, 1),
+          correctCount: state.correctCount,
+          totalCount: state.totalCount,
+          receiptCode: state.receiptCode,
+          answersSummary: answersSummary
+        };
+
+        try {
+          await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          statusEl.className = "sheet-status ok";
+          statusEl.textContent = "Envío completado a la hoja de cálculo de respaldo. Conserve también su comprobante y ticket PNG.";
+        } catch (err) {
+          statusEl.className = "sheet-status err";
+          statusEl.textContent = "No se pudo confirmar la conexión con la hoja de cálculo; descargue su ticket PNG y copie el código de comprobante.";
+        }
+      }
+
       function evaluateForm() {
         const active = getActiveQuestions();
         let correct = 0;
@@ -789,6 +844,8 @@
           <div class="code-pill">${code}</div>
           <p class="note-muted">Copie este código o descargue el ticket PNG para adjuntar en Google Classroom.</p>
         `;
+
+        sendToGoogleSheet();
       }
 
       function downloadTicketPng() {
