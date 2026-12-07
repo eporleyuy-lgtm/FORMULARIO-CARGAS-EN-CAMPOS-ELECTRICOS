@@ -163,6 +163,33 @@
       letter-spacing: 0.04em;
     }
 
+    .quick-entry-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quick-entry-banner p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+    }
+
+    .teachers-note {
+      background: var(--surface-alt);
+      border-radius: 9px;
+      padding: 11px 14px;
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
     .form-row {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -358,24 +385,33 @@
     </header>
 
     <section class="card" id="introSection">
-      <h2>Identificación y configuración (Google Classroom)</h2>
+      <h2>Acceso libre o con datos de curso</h2>
+
+      <div class="quick-entry-banner">
+        <div>
+          <strong>¿Solo quiere mirar, practicar o probar sin llenar datos?</strong>
+          <p>No hace falta completar nombre ni grupo. Puede entrar directo ahora mismo o ir directo a las preguntas más abajo.</p>
+        </div>
+        <button type="button" class="primary" id="btnSkip">Entrar sin registrar</button>
+      </div>
+
       <p class="note-muted">
-        Puede completar sus datos o ingresar directamente sin registrar. Admite parámetros URL (por ejemplo <code>?grupo=...&amp;orientacion=CV&amp;auto_calif=0</code>) para Google Classroom o acceso web directo.
+        <strong>Opcional (solo si corresponde a una entrega de curso):</strong> complete su nombre y grupo o elija la orientación (<code>CV</code> o <code>CT</code>) y la calificación automática, y luego pulse <em>Aplicar datos de curso</em>. También se leen parámetros por URL (como <code>?grupo=...&amp;orientacion=CV&amp;auto_calif=0</code>).
       </p>
 
       <div class="form-row">
         <label class="field">
           Nombre y apellido (opcional)
-          <input type="text" id="studentName" placeholder="Ej.: Martín Sosa" />
+          <input type="text" id="studentName" placeholder="Opcional — ej.: Martín Sosa" />
         </label>
         <label class="field">
           Grupo o curso (opcional)
-          <input type="text" id="studentGroup" placeholder="Ej.: 6.º Física" />
+          <input type="text" id="studentGroup" placeholder="Opcional — ej.: 6.º Física" />
         </label>
         <label class="field">
-          Orientación
+          Orientación (opcional)
           <select id="orientationSelect">
-            <option value="">No aplicar / Fija</option>
+            <option value="">Sin orientar / General</option>
             <option value="CV">CV (sin movimiento de proyectiles)</option>
             <option value="CT">CT (con movimiento de proyectiles)</option>
           </select>
@@ -390,9 +426,12 @@
       </div>
 
       <div class="actions-inline">
-        <button type="button" class="primary" id="btnStart">Comenzar actividad</button>
-        <button type="button" class="ghost" id="btnSkip">Entrar sin registrar</button>
-        <span class="note-muted" id="entryStatus">Listo para iniciar.</span>
+        <button type="button" id="btnStart">Aplicar datos de curso</button>
+        <span class="note-muted" id="entryStatus">Modo abierto: puede responder directamente sin registrar.</span>
+      </div>
+
+      <div class="teachers-note">
+        <strong>¿Cómo usarlo otro docente sin Google Classroom?</strong> Puede compartir el enlace directo tal como está para exploración o práctica libre sin registrar datos, o guardar el código fuente del archivo HTML5 en su propio espacio/repositorio y ajustar los parámetros o el destino de registro si lo desea, sin depender de Google Classroom.
       </div>
     </section>
 
@@ -422,7 +461,7 @@
       </div>
 
       <div class="summary-box" id="summaryBox">
-        <h3>Comprobante de cierre para Google Classroom</h3>
+        <h3>Comprobante de cierre</h3>
         <div id="summaryDetails"></div>
         <div id="sheetSyncStatus" class="sheet-status sending">Preparando envío a hoja de cálculo...</div>
         <div class="actions-inline">
@@ -787,7 +826,9 @@
 
             log.push({
               num: idx + 1,
+              kind: q.kind,
               prompt: q.prompt,
+              image: q.image,
               studentAnswer: chosenText,
               correctAnswer: q.options[q.correctIndex],
               feedback: q.feedback,
@@ -806,7 +847,9 @@
 
             log.push({
               num: idx + 1,
+              kind: q.kind,
               prompt: q.prompt,
+              image: q.image,
               studentAnswer: raw.trim() ? `${raw.trim()} (${q.unitText})` : "Sin responder",
               correctAnswer: `${formatDecimal(q.answer, 2)} (${q.unitText})`,
               feedback: q.feedback,
@@ -842,79 +885,172 @@
           ${califHtml}
           <div><strong>Código de comprobante:</strong></div>
           <div class="code-pill">${code}</div>
-          <p class="note-muted">Copie este código o descargue el ticket PNG para adjuntar en Google Classroom.</p>
+          <p class="note-muted">Descargue el ticket PNG completo (con consignas y dibujos) para imprimir o pegar como respaldo de su tarea.</p>
         `;
 
         sendToGoogleSheet();
       }
 
-      function downloadTicketPng() {
+      function wrapLines(ctx, text, maxWidth) {
+        const words = String(text || "").split(/\s+/).filter(Boolean);
+        const lines = [];
+        let line = "";
+        for (const w of words) {
+          const test = line ? `${line} ${w}` : w;
+          if (ctx.measureText(test).width > maxWidth && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function loadImageForCanvas(src) {
+        return new Promise((resolve) => {
+          if (!src) return resolve(null);
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => resolve(null);
+          img.src = src;
+        });
+      }
+
+      async function downloadTicketPng() {
         if (!state.submitted) evaluateForm();
 
-        const width = 920;
-        const lineHeight = 22;
-        const blockHeight = 84;
-        const height = 220 + state.answersLog.length * blockHeight + 50;
+        const width = 940;
+        const marginX = 36;
+        const contentWidth = width - marginX * 2;
+        const lineStep = 21;
+
+        const loadedImgs = await Promise.all(
+          state.answersLog.map((item) => loadImageForCanvas(item.image))
+        );
+
+        const measureCanvas = document.createElement("canvas");
+        measureCanvas.width = width;
+        measureCanvas.height = 400;
+        const mctx = measureCanvas.getContext("2d");
+
+        let totalHeight = 165;
+        state.answersLog.forEach((item, i) => {
+          mctx.font = "bold 14px sans-serif";
+          const promptLines = wrapLines(mctx, `${item.num}. [${item.kind}] ${item.prompt}`, contentWidth - 12);
+
+          mctx.font = "13px sans-serif";
+          const ansLines = wrapLines(mctx, `Respuesta del estudiante: ${item.studentAnswer}`, contentWidth - 24);
+          const refLines = wrapLines(mctx, `Referencia / retroalimentación: ${item.correctAnswer} — ${item.feedback}`, contentWidth - 24);
+
+          const img = loadedImgs[i];
+          const imgBoxHeight = img ? 168 : 0;
+
+          totalHeight += 18 + promptLines.length * lineStep + imgBoxHeight + ansLines.length * lineStep + refLines.length * lineStep + 28;
+        });
+        totalHeight += 48;
 
         const canvas = document.createElement("canvas");
         canvas.width = width;
-        canvas.height = height;
+        canvas.height = totalHeight;
         const ctx = canvas.getContext("2d");
 
         ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, width, height);
+        ctx.fillRect(0, 0, width, totalHeight);
 
         ctx.fillStyle = "#0f5c9e";
         ctx.fillRect(0, 0, width, 12);
 
         ctx.fillStyle = "#16202a";
         ctx.font = "bold 22px sans-serif";
-        ctx.fillText("Ticket de salida — Física (Campos Eléctricos Uniformes)", 32, 46);
+        ctx.fillText("Respaldo de tarea — Física (Campos Eléctricos Uniformes)", marginX, 46);
 
-        ctx.font = "15px sans-serif";
+        ctx.font = "14px sans-serif";
         ctx.fillStyle = "#334155";
-        ctx.fillText(`Docente: Prof. Ernesto Medeiros | Escala: 0 a 10 | Código: ${state.receiptCode}`, 32, 74);
+        ctx.fillText(`Docente: Prof. Ernesto Medeiros | Escala: 0 a 10 | Código: ${state.receiptCode}`, marginX, 72);
         ctx.fillText(
           `Estudiante: ${state.studentName || "Sin registro"} | Grupo: ${state.group || "No especificado"} | Orientación: ${state.orientation || "General"}`,
-          32,
-          98
+          marginX,
+          94
         );
 
         const gradeLine = state.autoGrade
-          ? `Calificación: ${formatDecimal(state.scoreTen, 1)} / 10 (${state.correctCount}/${state.totalCount})`
-          : `Calificación automática: Desactivada (${state.totalCount} respuestas registradas)`;
-        ctx.font = "bold 16px sans-serif";
+          ? `Calificación: ${formatDecimal(state.scoreTen, 1)} / 10 (${state.correctCount} de ${state.totalCount} acertadas)`
+          : `Calificación automática: Desactivada (${state.totalCount} consignas registradas)`;
+        ctx.font = "bold 15px sans-serif";
         ctx.fillStyle = "#0f5c9e";
-        ctx.fillText(gradeLine, 32, 126);
+        ctx.fillText(gradeLine, marginX, 120);
 
-        let y = 166;
-        state.answersLog.forEach((item) => {
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.moveTo(marginX, 136);
+        ctx.lineTo(width - marginX, 136);
+        ctx.stroke();
+
+        let y = 160;
+        state.answersLog.forEach((item, i) => {
+          ctx.font = "bold 14px sans-serif";
+          const promptLines = wrapLines(ctx, `${item.num}. [${item.kind}] ${item.prompt}`, contentWidth - 12);
+
+          ctx.font = "13px sans-serif";
+          const ansLines = wrapLines(ctx, `Respuesta del estudiante: ${item.studentAnswer}`, contentWidth - 24);
+          const refText = state.autoGrade
+            ? `${item.isCorrect ? "Correcta" : "A revisar"} — Referencia: ${item.correctAnswer} | ${item.feedback}`
+            : `Referencia: ${item.correctAnswer} | ${item.feedback}`;
+          const refLines = wrapLines(ctx, refText, contentWidth - 24);
+
+          const img = loadedImgs[i];
+          const imgDrawW = 360;
+          const imgDrawH = 146;
+          const imgBoxHeight = img ? imgDrawH + 18 : 0;
+
+          const cardH = 14 + promptLines.length * lineStep + imgBoxHeight + ansLines.length * lineStep + refLines.length * lineStep + 14;
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 1;
+          ctx.fillRect(marginX, y - 6, contentWidth, cardH);
+          ctx.strokeRect(marginX, y - 6, contentWidth, cardH);
+
+          let curY = y + 12;
           ctx.fillStyle = "#0f172a";
           ctx.font = "bold 14px sans-serif";
-          const shortPrompt = item.prompt.length > 95 ? item.prompt.slice(0, 92) + "..." : item.prompt;
-          ctx.fillText(`${item.num}. ${shortPrompt}`, 32, y);
+          promptLines.forEach((ln) => {
+            ctx.fillText(ln, marginX + 10, curY);
+            curY += lineStep;
+          });
+
+          if (img) {
+            curY += 6;
+            const imgX = marginX + Math.round((contentWidth - imgDrawW) / 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(imgX - 6, curY - 4, imgDrawW + 12, imgDrawH + 8);
+            ctx.strokeRect(imgX - 6, curY - 4, imgDrawW + 12, imgDrawH + 8);
+            ctx.drawImage(img, imgX, curY, imgDrawW, imgDrawH);
+            curY += imgDrawH + 12;
+          } else {
+            curY += 4;
+          }
 
           ctx.font = "13px sans-serif";
           ctx.fillStyle = "#334155";
-          ctx.fillText(`Su respuesta: ${item.studentAnswer}`, 46, y + lineHeight);
+          ansLines.forEach((ln) => {
+            ctx.fillText(ln, marginX + 16, curY);
+            curY += lineStep;
+          });
 
-          if (state.autoGrade) {
-            ctx.fillStyle = item.isCorrect ? "#146c43" : "#a61b29";
-            ctx.fillText(
-              `${item.isCorrect ? "Correcta" : "A revisar"} — Referencia: ${item.correctAnswer}`,
-              46,
-              y + lineHeight * 2
-            );
-          } else {
-            ctx.fillStyle = "#0f5c9e";
-            ctx.fillText(`Referencia: ${item.correctAnswer}`, 46, y + lineHeight * 2);
-          }
+          ctx.fillStyle = state.autoGrade ? (item.isCorrect ? "#146c43" : "#a61b29") : "#0f5c9e";
+          refLines.forEach((ln) => {
+            ctx.fillText(ln, marginX + 16, curY);
+            curY += lineStep;
+          });
 
-          y += blockHeight;
+          y += cardH + 14;
         });
 
         const link = document.createElement("a");
-        link.download = `ticket-salida-${state.receiptCode.toLowerCase()}.png`;
+        link.download = `respaldo-tarea-${state.receiptCode.toLowerCase()}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
       }
@@ -940,8 +1076,12 @@
         renderQuestions();
         document.getElementById("summaryBox").classList.remove("show");
         document.getElementById("entryStatus").textContent = skipped
-          ? "Acceso directo sin registro habilitado."
-          : "Datos actualizados para esta sesión.";
+          ? "Acceso sin registrar activo: puede ir directo a las consignas."
+          : "Datos de curso aplicados para esta sesión.";
+
+        if (skipped) {
+          document.getElementById("equationsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
       }
 
       document.getElementById("btnStart").addEventListener("click", () => applyIntroSettings(false));
