@@ -119,7 +119,7 @@
       border: 1px solid var(--border);
       background: var(--surface-alt);
       color: var(--text);
-      padding: 8px 14px;
+      padding: 9px 15px;
       font-weight: 600;
     }
     button:disabled {
@@ -163,32 +163,31 @@
       letter-spacing: 0.04em;
     }
 
-    .quick-entry-banner {
-      background: var(--accent-soft);
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
+    .entry-buttons-top {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      gap: 10px;
       align-items: center;
-      gap: 12px;
+      margin: 12px 0 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .quick-entry-banner p {
-      margin: 4px 0 0;
+    .teacher-panel {
+      display: none;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
       font-size: 0.9rem;
     }
-
-    .teachers-note {
-      background: var(--surface-alt);
-      border-radius: 9px;
-      padding: 11px 14px;
-      margin-top: 12px;
-      font-size: 0.88rem;
-      color: var(--muted);
+    .teacher-panel.show { display: block; }
+    .teacher-panel ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
     }
+    .teacher-panel li { margin-bottom: 5px; }
 
     .form-row {
       display: grid;
@@ -352,6 +351,7 @@
     .sheet-status.ok { background: var(--ok-bg); color: var(--ok); }
     .sheet-status.err { background: var(--err-bg); color: var(--err); }
 
+    .screen-hidden { display: none !important; }
     .hidden-by-mode { display: none !important; }
     .note-muted { font-size: 0.86rem; color: var(--muted); }
   </style>
@@ -360,7 +360,7 @@
   <div class="container">
     <header class="card">
       <div class="top-bar">
-        <span class="badge">Física · Campos Eléctricos Uniformes</span>
+        <span class="badge">Física · Campos Eléctricos Uniformes · 5 consignas (0 a 10)</span>
         <button type="button" id="themeToggle">Modo oscuro</button>
       </div>
       <h1 id="activityTitle">Cargas en campos eléctricos uniformes</h1>
@@ -375,101 +375,110 @@
         </div>
         <div class="meta-item">
           <span class="meta-label">Orientación</span>
-          <strong id="metaOrientacion">Sin selector activo</strong>
+          <strong id="metaOrientacion">Sin orientar / General</strong>
         </div>
         <div class="meta-item">
           <span class="meta-label">Escala de calificación</span>
-          <strong>0 a 10</strong>
+          <strong>0 a 10 (5 consignas)</strong>
         </div>
       </div>
     </header>
 
-    <section class="card" id="introSection">
-      <h2>Acceso libre o con datos de curso</h2>
-
-      <div class="quick-entry-banner">
-        <div>
-          <strong>¿Solo quiere mirar, practicar o probar sin llenar datos?</strong>
-          <p>No hace falta completar nombre ni grupo. Puede entrar directo ahora mismo o ir directo a las preguntas más abajo.</p>
-        </div>
-        <button type="button" class="primary" id="btnSkip">Entrar sin registrar</button>
-      </div>
-
+    <!-- PANTALLA INICIAL: botones bien arriba + aclaración docente + registro opcional -->
+    <section class="card" id="startScreen">
+      <h2>Pantalla inicial</h2>
       <p class="note-muted">
-        <strong>Opcional (solo si corresponde a una entrega de curso):</strong> complete su nombre y grupo o elija la orientación (<code>CV</code> o <code>CT</code>) y la calificación automática, y luego pulse <em>Aplicar datos de curso</em>. También se leen parámetros por URL (como <code>?grupo=...&amp;orientacion=CV&amp;auto_calif=0</code>).
+        Elija cómo desea ingresar antes de pasar a las ecuaciones y las 5 consignas del formulario.
       </p>
 
-      <div class="form-row">
-        <label class="field">
-          Nombre y apellido (opcional)
-          <input type="text" id="studentName" placeholder="Opcional — ej.: Martín Sosa" />
-        </label>
-        <label class="field">
-          Grupo o curso (opcional)
-          <input type="text" id="studentGroup" placeholder="Opcional — ej.: 6.º Física" />
-        </label>
-        <label class="field">
-          Orientación (opcional)
-          <select id="orientationSelect">
-            <option value="">Sin orientar / General</option>
-            <option value="CV">CV (sin movimiento de proyectiles)</option>
-            <option value="CT">CT (con movimiento de proyectiles)</option>
-          </select>
-        </label>
-        <label class="field">
-          Calificación automática al cerrar
-          <select id="autoGradeSelect">
-            <option value="1">Activada (mostrar nota 0 a 10)</option>
-            <option value="0">Desactivada (solo comprobante y ticket)</option>
-          </select>
-        </label>
+      <div class="entry-buttons-top">
+        <button type="button" class="primary" id="btnEnterNoReg">Entrar sin registro</button>
+        <button type="button" class="primary" id="btnEnterWithReg">Comenzar con registro</button>
+        <button type="button" class="ghost" id="btnTeacherClarification">Aclaración para el docente</button>
       </div>
 
-      <div class="actions-inline">
-        <button type="button" id="btnStart">Aplicar datos de curso</button>
-        <span class="note-muted" id="entryStatus">Modo abierto: puede responder directamente sin registrar.</span>
-      </div>
-
-      <div class="teachers-note">
-        <strong>¿Cómo usarlo otro docente sin Google Classroom?</strong> Puede compartir el enlace directo tal como está para exploración o práctica libre sin registrar datos, o guardar el código fuente del archivo HTML5 en su propio espacio/repositorio y ajustar los parámetros o el destino de registro si lo desea, sin depender de Google Classroom.
-      </div>
-    </section>
-
-    <section class="card" id="equationsSection">
-      <h2>Resumen de ecuaciones (sin diferencia de potencial)</h2>
-      <div class="eq-box">
-        <ul class="eq-list">
-          <li>Fuerza eléctrica y campo eléctrico uniforme: <span class="vec">F</span><sub>e</sub> = <em>q</em> · <span class="vec">E</span> ; módulo: <em>F</em><sub>e</sub> = |<em>q</em>| · <em>E</em> (en Newton, Coulomb y Newton por Coulomb).</li>
-          <li>Sentido de <span class="vec">F</span><sub>e</sub>: igual sentido que <span class="vec">E</span> si <em>q</em> &gt; 0, y sentido opuesto si <em>q</em> &lt; 0, sobre la misma dirección.</li>
-          <li>Segunda ley de Newton: <span class="vec">F</span><sub>neta</sub> = <em>m</em> · <span class="vec">a</span>. En equilibrio traslacional: <span class="vec">F</span><sub>neta</sub> = <span class="vec">0</span>.</li>
-          <li>Cinemática en dirección de aceleración constante: <em>x</em> = <em>x</em><sub>0</sub> + <em>v</em><sub>0</sub> · <em>t</em> + (1/2) · <em>a</em> · <em>t</em><sup>2</sup> ; <em>v</em> = <em>v</em><sub>0</sub> + <em>a</em> · <em>t</em>.</li>
-          <li id="eqProjectileItem"><strong>Solo orientación CT (movimiento de proyectiles):</strong> eje horizontal uniforme <em>x</em> = <em>v</em><sub>0<em>x</em></sub> · <em>t</em> y eje vertical uniformemente variado con aceleración constante <em>a</em><sub><em>y</em></sub> = <em>F</em><sub><em>y</em></sub> / <em>m</em>.</li>
+      <div class="teacher-panel" id="teacherPanel">
+        <strong>Aclaración para docentes que usen este formulario:</strong>
+        <ul>
+          <li><strong>Uso sin Google Classroom:</strong> puede compartir este enlace directo para práctica o exploración libre sin necesidad de crear tarea en Classroom. Si desea usarlo en su propio espacio, guarde el archivo HTML y ajústelo según su curso.</li>
+          <li><strong>Parámetros por URL (opcionales):</strong> puede pasar por ejemplo <code>?grupo=6to&amp;orientacion=CV&amp;auto_calif=1</code> o <code>?orientacion=CT&amp;auto_calif=0</code>.</li>
+          <li><strong>Registro y respaldo:</strong> al cerrar, se envía un registro a la hoja de cálculo vinculada y se genera un código de comprobante más un ticket PNG con consignas y dibujos para imprimir o guardar.</li>
         </ul>
       </div>
-    </section>
 
-    <section class="card" id="questionsSection">
-      <h2>Consignas y problemas de cálculo</h2>
-      <p class="note-muted">
-        Las opciones de selección múltiple se mezclan en cada carga. Use coma decimal cuando corresponda (por ejemplo, 1,5).
-      </p>
-      <div id="questionsContainer"></div>
-
-      <div class="actions-inline">
-        <button type="button" class="primary" id="btnSubmit">Cerrar, registrar y evaluar</button>
-        <button type="button" id="btnReset">Reiniciar respuestas</button>
-      </div>
-
-      <div class="summary-box" id="summaryBox">
-        <h3>Comprobante de cierre</h3>
-        <div id="summaryDetails"></div>
-        <div id="sheetSyncStatus" class="sheet-status sending">Preparando envío a hoja de cálculo...</div>
-        <div class="actions-inline">
-          <button type="button" class="primary" id="btnDownloadTicket">Descargar ticket de salida (PNG)</button>
-          <button type="button" id="btnCopyCode">Copiar código de cierre</button>
+      <div>
+        <strong>Datos opcionales para ingreso con registro:</strong>
+        <div class="form-row">
+          <label class="field">
+            Nombre y apellido
+            <input type="text" id="studentName" placeholder="Ej.: Martín Sosa" />
+          </label>
+          <label class="field">
+            Grupo o curso
+            <input type="text" id="studentGroup" placeholder="Ej.: 6.º Física" />
+          </label>
+          <label class="field">
+            Orientación
+            <select id="orientationSelect">
+              <option value="">Sin orientar / General</option>
+              <option value="CV">CV (sin movimiento de proyectiles)</option>
+              <option value="CT">CT (con movimiento de proyectiles)</option>
+            </select>
+          </label>
+          <label class="field">
+            Calificación automática al cerrar
+            <select id="autoGradeSelect">
+              <option value="1">Activada (mostrar nota 0 a 10)</option>
+              <option value="0">Desactivada (solo comprobante y ticket)</option>
+            </select>
+          </label>
         </div>
       </div>
     </section>
+
+    <!-- PANTALLA DE FORMULARIO: ecuaciones + 5 preguntas -->
+    <div id="formScreen" class="screen-hidden">
+      <div class="actions-inline" style="margin-top:0; margin-bottom:14px;">
+        <button type="button" id="btnBackStart">Volver a pantalla inicial</button>
+        <span class="note-muted" id="modeBadgeText"></span>
+      </div>
+
+      <section class="card" id="equationsSection">
+        <h2>Resumen de ecuaciones (sin diferencia de potencial)</h2>
+        <div class="eq-box">
+          <ul class="eq-list">
+            <li>Fuerza eléctrica y campo eléctrico uniforme: <span class="vec">F</span><sub>e</sub> = <em>q</em> · <span class="vec">E</span> ; módulo: <em>F</em><sub>e</sub> = |<em>q</em>| · <em>E</em> (en Newton, Coulomb y Newton por Coulomb).</li>
+            <li>Sentido de <span class="vec">F</span><sub>e</sub>: igual sentido que <span class="vec">E</span> si <em>q</em> &gt; 0, y sentido opuesto si <em>q</em> &lt; 0, sobre la misma dirección.</li>
+            <li>Segunda ley de Newton: <span class="vec">F</span><sub>neta</sub> = <em>m</em> · <span class="vec">a</span>. En equilibrio traslacional: <span class="vec">F</span><sub>neta</sub> = <span class="vec">0</span>.</li>
+            <li>Cinemática en dirección de aceleración constante: <em>x</em> = <em>x</em><sub>0</sub> + <em>v</em><sub>0</sub> · <em>t</em> + (1/2) · <em>a</em> · <em>t</em><sup>2</sup> ; <em>v</em> = <em>v</em><sub>0</sub> + <em>a</em> · <em>t</em>.</li>
+            <li id="eqProjectileItem"><strong>Solo orientación CT (movimiento de proyectiles):</strong> eje horizontal uniforme <em>x</em> = <em>v</em><sub>0<em>x</em></sub> · <em>t</em> y eje vertical uniformemente variado con aceleración constante <em>a</em><sub><em>y</em></sub> = <em>F</em><sub><em>y</em></sub> / <em>m</em>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card" id="questionsSection">
+        <h2>Consignas y problemas de cálculo (5 consignas · escala 0 a 10)</h2>
+        <p class="note-muted">
+          Cada consigna vale 2,0 puntos en la escala de 0 a 10. Use coma decimal cuando corresponda (por ejemplo, 1,5).
+        </p>
+        <div id="questionsContainer"></div>
+
+        <div class="actions-inline">
+          <button type="button" class="primary" id="btnSubmit">Cerrar, registrar y evaluar</button>
+          <button type="button" id="btnReset">Reiniciar respuestas</button>
+        </div>
+
+        <div class="summary-box" id="summaryBox">
+          <h3>Comprobante de cierre</h3>
+          <div id="summaryDetails"></div>
+          <div id="sheetSyncStatus" class="sheet-status sending">Preparando envío a hoja de cálculo...</div>
+          <div class="actions-inline">
+            <button type="button" class="primary" id="btnDownloadTicket">Descargar ticket de salida (PNG)</button>
+            <button type="button" id="btnCopyCode">Copiar código de cierre</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -546,6 +555,7 @@
       const params = new URLSearchParams(window.location.search);
 
       const state = {
+        registeredMode: false,
         studentName: params.get("alumno") || params.get("nombre") || "",
         group: params.get("grupo") || params.get("curso") || "",
         orientation: (params.get("orientacion") || "").toUpperCase(),
@@ -554,16 +564,18 @@
         submitted: false,
         scoreTen: 0,
         correctCount: 0,
-        totalCount: 0,
+        totalCount: 5,
         receiptCode: "",
         answersLog: []
       };
 
-      const QUESTIONS = [
+      // Conjuntos de exactamente 5 consignas para facilitar la escala de 0 a 10 (2 puntos cada una)
+      // Si orientation === "CV" (o general), se usan 5 consignas sin movimiento de proyectiles.
+      // Si orientation === "CT", se usan 5 consignas incluyendo movimiento de proyectiles.
+      const QUESTIONS_NO_PROJECTILES = [
         {
           id: "q1",
-          kind: "Cualitativa",
-          onlyOrientation: null,
+          kind: "Cualitativa (2,0 pts)",
           image: IMG_FIELD_HORIZONTAL,
           imageAlt: "Líneas de campo eléctrico horizontales paralelas con flecha en el centro y una esfera cargada",
           prompt: "En el esquema se representan líneas de campo eléctrico uniformes con una flecha en el centro apuntando hacia la derecha. Si la esfera central tiene carga negativa, ¿hacia qué sentido apunta la fuerza eléctrica sobre ella?",
@@ -578,8 +590,7 @@
         },
         {
           id: "q2",
-          kind: "Cualitativa",
-          onlyOrientation: null,
+          kind: "Cualitativa (2,0 pts)",
           image: IMG_EQUILIBRIUM_VERTICAL,
           imageAlt: "Campo eléctrico uniforme vertical entre placas paralelas con flecha central hacia abajo y esfera",
           prompt: "En el esquema de campo eléctrico uniforme vertical (flecha central hacia abajo), la esfera permanece en equilibrio traslacional. ¿Qué relación se cumple entre las fuerzas verticales?",
@@ -594,8 +605,7 @@
         },
         {
           id: "q3",
-          kind: "Cálculo multipaso",
-          onlyOrientation: null,
+          kind: "Cálculo multipaso (2,0 pts)",
           image: IMG_FIELD_HORIZONTAL,
           imageAlt: "Esquema de carga en campo eléctrico uniforme horizontal",
           prompt: "Paso 1 y Paso 2: Una partícula de masa 2,0 × 10⁻³ kilogramos y carga q = +4,0 × 10⁻⁶ Coulomb está en un campo eléctrico uniforme de módulo 500 Newton por Coulomb (sin rozamiento). Calcule el módulo de su aceleración en metros por segundo al cuadrado.",
@@ -606,31 +616,46 @@
         },
         {
           id: "q4",
-          kind: "Cálculo multipaso",
-          onlyOrientation: null,
+          kind: "Cálculo multipaso (2,0 pts)",
           image: null,
-          prompt: "Paso 1 y Paso 2: Una carga de módulo 2,0 × 10⁻⁶ Coulomb está sometida a un campo eléctrico uniforme de 800 Newton por Coulomb, produciéndole una aceleración constante de 0,80 metro por segundo al cuadrado. Si parte del reposo durante 3,0 segundos, calcule el desplazamiento en metros.",
-          answer: 3.6,
-          tolerance: 0.15,
-          unitText: "metros",
-          feedback: "Con aceleración constante a = 0,80 m/s² desde el reposo durante t = 3,0 s: Δx = (1/2) · 0,80 · (3,0)² = 3,6 metros."
+          prompt: "Paso 1 y Paso 2: Una carga parte del reposo en un campo eléctrico uniforme y adquiere una aceleración constante de 0,80 metro por segundo al cuadrado durante 3,0 segundos. Calcule la rapidez alcanzada al final de ese intervalo en metros por segundo.",
+          answer: 2.4,
+          tolerance: 0.1,
+          unitText: "metros por segundo",
+          feedback: "Con v = v_0 + a · t desde el reposo: v = 0,80 · 3,0 = 2,4 metros por segundo."
         },
         {
           id: "q5",
-          kind: "Cálculo multipaso (proyectiles · CT)",
-          onlyOrientation: "CT",
-          image: IMG_PROJECTILE_CT,
-          imageAlt: "Partícula ingresando horizontalmente en campo eléctrico uniforme vertical con trayectoria curva",
-          prompt: "Orientación CT: Una carga entra horizontalmente con rapidez inicial de 4,0 metros por segundo en una región de campo eléctrico uniforme vertical que le imprime una aceleración vertical constante de 2,0 metros por segundo al cuadrado. Si avanza horizontalmente 6,0 metros dentro del campo, calcule su desplazamiento vertical en metros.",
-          answer: 2.25,
-          tolerance: 0.1,
-          unitText: "metros",
-          feedback: "En el eje horizontal: t = 6,0 / 4,0 = 1,5 segundos. En el eje vertical: Δy = (1/2) · 2,0 · (1,5)² = 2,25 metros."
+          kind: "Cálculo multipaso (2,0 pts)",
+          image: IMG_EQUILIBRIUM_VERTICAL,
+          imageAlt: "Esquema de carga en campo eléctrico uniforme vertical",
+          prompt: "Paso 1 y Paso 2: Una partícula de carga q = +3,0 × 10⁻⁶ Coulomb experimenta una fuerza eléctrica de 1,5 × 10⁻³ Newton en un campo eléctrico uniforme. Calcule el módulo del campo eléctrico en Newton por Coulomb.",
+          answer: 500,
+          tolerance: 10,
+          unitText: "Newton por Coulomb",
+          feedback: "De F_e = |q| · E se obtiene E = F_e / |q| = (1,5 × 10⁻³) / (3,0 × 10⁻⁶) = 500 Newton por Coulomb."
+        }
+      ];
+
+      const QUESTIONS_CT_PROJECTILES = [
+        {
+          id: "ct1",
+          kind: "Cualitativa (2,0 pts)",
+          image: IMG_FIELD_HORIZONTAL,
+          imageAlt: "Líneas de campo eléctrico horizontales paralelas con flecha en el centro y una esfera cargada",
+          prompt: "En el esquema se representan líneas de campo eléctrico uniformes con una flecha en el centro apuntando hacia la derecha. Si la esfera central tiene carga negativa, ¿hacia qué sentido apunta la fuerza eléctrica sobre ella?",
+          options: [
+            "Hacia la izquierda (sentido opuesto al campo, sobre la misma dirección horizontal).",
+            "Hacia la derecha (mismo sentido que el campo).",
+            "Hacia arriba en dirección vertical.",
+            "No tiene sentido definido porque el campo es uniforme."
+          ],
+          correctIndex: 0,
+          feedback: "Para q < 0, la fuerza eléctrica tiene la misma dirección horizontal que el campo pero sentido opuesto (hacia la izquierda)."
         },
         {
-          id: "q6",
-          kind: "Cualitativa (proyectiles · CT)",
-          onlyOrientation: "CT",
+          id: "ct2",
+          kind: "Cualitativa · Proyectiles (2,0 pts)",
           image: IMG_PROJECTILE_CT,
           imageAlt: "Trayectoria curva de carga en campo eléctrico uniforme vertical",
           prompt: "Orientación CT: En la trayectoria curva de la imagen (campo eléctrico uniforme vertical), si se duplica la rapidez inicial horizontal de entrada manteniendo el ancho horizontal del campo, ¿qué ocurre con el tiempo de permanencia dentro del campo?",
@@ -642,6 +667,39 @@
           ],
           correctIndex: 0,
           feedback: "Como la velocidad horizontal es constante, t = Δx / v_x; al duplicar v_x, el tiempo se reduce a la mitad."
+        },
+        {
+          id: "ct3",
+          kind: "Cálculo multipaso (2,0 pts)",
+          image: IMG_FIELD_HORIZONTAL,
+          imageAlt: "Esquema de carga en campo eléctrico uniforme horizontal",
+          prompt: "Paso 1 y Paso 2: Una partícula de masa 2,0 × 10⁻³ kilogramos y carga q = +4,0 × 10⁻⁶ Coulomb está en un campo eléctrico uniforme de módulo 500 Newton por Coulomb (sin rozamiento). Calcule el módulo de su aceleración en metros por segundo al cuadrado.",
+          answer: 1.0,
+          tolerance: 0.05,
+          unitText: "metros por segundo al cuadrado",
+          feedback: "Primero F_e = |q| · E = (4,0 × 10⁻⁶) · 500 = 2,0 × 10⁻³ Newton; luego a = F_e / m = 1,0 metro por segundo al cuadrado."
+        },
+        {
+          id: "ct4",
+          kind: "Cálculo multipaso · Proyectiles (2,0 pts)",
+          image: IMG_PROJECTILE_CT,
+          imageAlt: "Partícula ingresando horizontalmente en campo eléctrico uniforme vertical con trayectoria curva",
+          prompt: "Orientación CT (Paso 1 y Paso 2): Una carga entra horizontalmente con rapidez inicial de 4,0 metros por segundo en una región de campo eléctrico uniforme vertical que le produce una aceleración vertical constante de 2,0 metros por segundo al cuadrado. Si recorre horizontalmente 6,0 metros dentro del campo, calcule el tiempo de vuelo dentro del campo en segundos.",
+          answer: 1.5,
+          tolerance: 0.08,
+          unitText: "segundos",
+          feedback: "En el eje horizontal (MRU): t = Δx / v_x = 6,0 / 4,0 = 1,5 segundos."
+        },
+        {
+          id: "ct5",
+          kind: "Cálculo multipaso · Proyectiles (2,0 pts)",
+          image: IMG_PROJECTILE_CT,
+          imageAlt: "Desplazamiento vertical en campo eléctrico uniforme vertical",
+          prompt: "Orientación CT (Paso 1 y Paso 2): En la misma situación del problema anterior (t = 1,5 segundos y aceleración vertical constante de 2,0 metros por segundo al cuadrado partiendo de velocidad vertical inicial nula), calcule el desplazamiento vertical en metros.",
+          answer: 2.25,
+          tolerance: 0.1,
+          unitText: "metros",
+          feedback: "En el eje vertical (MRUV): Δy = (1/2) · a_y · t² = (1/2) · 2,0 · (1,5)² = 2,25 metros."
         }
       ];
 
@@ -652,7 +710,7 @@
         return Number(clean);
       }
 
-      function formatDecimal(num, decimals = 2) {
+      function formatDecimal(num, decimals = 1) {
         if (!Number.isFinite(num)) return "—";
         return num.toFixed(decimals).replace(".", ",");
       }
@@ -667,11 +725,7 @@
       }
 
       function getActiveQuestions() {
-        return QUESTIONS.filter((q) => {
-          if (!q.onlyOrientation) return true;
-          if (state.orientation === "CV") return false;
-          return true;
-        });
+        return state.orientation === "CT" ? QUESTIONS_CT_PROJECTILES : QUESTIONS_NO_PROJECTILES;
       }
 
       function syncHeaderAndControls() {
@@ -679,7 +733,7 @@
         document.getElementById("metaGrupo").textContent = state.group || "No especificado";
         document.getElementById("metaOrientacion").textContent = state.orientation
           ? (state.orientation === "CV" ? "CV (sin proyectiles)" : "CT (con proyectiles)")
-          : "Sin selector activo";
+          : "Sin orientar / General";
 
         document.getElementById("studentName").value = state.studentName;
         document.getElementById("studentGroup").value = state.group;
@@ -687,11 +741,42 @@
         document.getElementById("autoGradeSelect").value = state.autoGrade ? "1" : "0";
 
         const projItem = document.getElementById("eqProjectileItem");
-        if (state.orientation === "CV") {
-          projItem.classList.add("hidden-by-mode");
-        } else {
+        if (state.orientation === "CT") {
           projItem.classList.remove("hidden-by-mode");
+        } else {
+          projItem.classList.add("hidden-by-mode");
         }
+      }
+
+      function openFormScreen(withRegistration) {
+        state.registeredMode = withRegistration;
+        if (withRegistration) {
+          state.studentName = document.getElementById("studentName").value.trim();
+          state.group = document.getElementById("studentGroup").value.trim();
+        } else {
+          state.studentName = "";
+          document.getElementById("studentName").value = "";
+        }
+        state.orientation = document.getElementById("orientationSelect").value;
+        state.autoGrade = document.getElementById("autoGradeSelect").value === "1";
+
+        syncHeaderAndControls();
+        renderQuestions();
+        document.getElementById("summaryBox").classList.remove("show");
+
+        document.getElementById("modeBadgeText").textContent = withRegistration
+          ? `Modo con registro · ${state.studentName || "Sin nombre"}`
+          : "Modo sin registro (acceso directo)";
+
+        document.getElementById("startScreen").classList.add("screen-hidden");
+        document.getElementById("formScreen").classList.remove("screen-hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function backToStartScreen() {
+        document.getElementById("formScreen").classList.add("screen-hidden");
+        document.getElementById("startScreen").classList.remove("screen-hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
 
       function renderQuestions() {
@@ -705,7 +790,7 @@
 
           const header = document.createElement("div");
           header.className = "question-header";
-          header.innerHTML = `<strong>Pregunta ${idx + 1}</strong><span class="q-tag">${q.kind}</span>`;
+          header.innerHTML = `<strong>Consigna ${idx + 1} de 5</strong><span class="q-tag">${q.kind}</span>`;
           wrapper.appendChild(header);
 
           const p = document.createElement("p");
@@ -748,7 +833,7 @@
             const input = document.createElement("input");
             input.type = "text";
             input.id = "input_" + q.id;
-            input.placeholder = "Escriba el valor numérico (ej.: 1,0)";
+            input.placeholder = "Escriba el valor numérico (ej.: 1,5)";
             const unitSpan = document.createElement("span");
             unitSpan.className = "note-muted";
             unitSpan.textContent = "Unidad: " + q.unitText;
@@ -772,11 +857,11 @@
         statusEl.textContent = "Registrando respuestas en la hoja de cálculo de respaldo...";
 
         const answersSummary = state.answersLog
-          .map((item) => `P${item.num}: ${item.studentAnswer} [${item.isCorrect ? "OK" : "REV"}]`)
+          .map((item) => `C${item.num}: ${item.studentAnswer} [${item.isCorrect ? "OK" : "REV"}]`)
           .join(" | ");
 
         const payload = {
-          studentName: state.studentName || "Sin registro",
+          studentName: state.registeredMode && state.studentName ? state.studentName : "Sin registro",
           group: state.group || "No especificado",
           orientation: state.orientation || "General",
           activityName: state.activityName,
@@ -821,7 +906,7 @@
 
             fb.classList.add(state.autoGrade ? (isCorrect ? "ok" : "err") : "info");
             fb.textContent = state.autoGrade
-              ? (isCorrect ? "Correcto. " : "Revisar. ") + q.feedback
+              ? (isCorrect ? "Correcto (2,0 pts). " : "Revisar (0,0 pts). ") + q.feedback
               : "Respuesta registrada para envío/ticket (calificación automática desactivada).";
 
             log.push({
@@ -842,7 +927,7 @@
 
             fb.classList.add(state.autoGrade ? (isCorrect ? "ok" : "err") : "info");
             fb.textContent = state.autoGrade
-              ? (isCorrect ? "Correcto. " : "Revisar. ") + q.feedback
+              ? (isCorrect ? "Correcto (2,0 pts). " : "Revisar (0,0 pts). ") + q.feedback
               : "Valor registrado para envío/ticket (calificación automática desactivada).";
 
             log.push({
@@ -858,8 +943,8 @@
           }
         });
 
-        const total = active.length;
-        const scoreTen = total > 0 ? (correct / total) * 10 : 0;
+        const total = active.length; // 5
+        const scoreTen = (correct / total) * 10; // cada acierto suma 2,0 puntos hasta 10
         const stamp = Date.now().toString(36).toUpperCase();
         const code = `CLS-${(state.orientation || "GRL")}-${stamp}`;
 
@@ -874,14 +959,14 @@
         const details = document.getElementById("summaryDetails");
         summary.classList.add("show");
 
-        const alumnoTexto = state.studentName || "Ingreso sin registro";
+        const alumnoTexto = state.registeredMode && state.studentName ? state.studentName : "Sin registro";
         const grupoTexto = state.group || "No especificado";
         const califHtml = state.autoGrade
-          ? `<p><strong>Calificación automática:</strong> ${formatDecimal(scoreTen, 1)} / 10 (${correct} de ${total} consignas acertadas)</p>`
+          ? `<p><strong>Calificación automática:</strong> ${formatDecimal(scoreTen, 1)} / 10 (${correct} de ${total} consignas acertadas · 2,0 pts c/u)</p>`
           : `<p><strong>Calificación automática:</strong> Desactivada por configuración (${total} consignas registradas)</p>`;
 
         details.innerHTML = `
-          <p><strong>Estudiante:</strong> ${alumnoTexto} · <strong>Grupo:</strong> ${grupoTexto}</p>
+          <p><strong>Participante:</strong> ${alumnoTexto} · <strong>Grupo:</strong> ${grupoTexto}</p>
           ${califHtml}
           <div><strong>Código de comprobante:</strong></div>
           <div class="code-pill">${code}</div>
@@ -938,10 +1023,10 @@
         let totalHeight = 165;
         state.answersLog.forEach((item, i) => {
           mctx.font = "bold 14px sans-serif";
-          const promptLines = wrapLines(mctx, `${item.num}. [${item.kind}] ${item.prompt}`, contentWidth - 12);
+          const promptLines = wrapLines(mctx, `${item.num}. ${item.kind} — ${item.prompt}`, contentWidth - 12);
 
           mctx.font = "13px sans-serif";
-          const ansLines = wrapLines(mctx, `Respuesta del estudiante: ${item.studentAnswer}`, contentWidth - 24);
+          const ansLines = wrapLines(mctx, `Respuesta: ${item.studentAnswer}`, contentWidth - 24);
           const refLines = wrapLines(mctx, `Referencia / retroalimentación: ${item.correctAnswer} — ${item.feedback}`, contentWidth - 24);
 
           const img = loadedImgs[i];
@@ -970,7 +1055,7 @@
         ctx.fillStyle = "#334155";
         ctx.fillText(`Docente: Prof. Ernesto Medeiros | Escala: 0 a 10 | Código: ${state.receiptCode}`, marginX, 72);
         ctx.fillText(
-          `Estudiante: ${state.studentName || "Sin registro"} | Grupo: ${state.group || "No especificado"} | Orientación: ${state.orientation || "General"}`,
+          `Participante: ${state.registeredMode && state.studentName ? state.studentName : "Sin registro"} | Grupo: ${state.group || "No especificado"} | Orientación: ${state.orientation || "General"}`,
           marginX,
           94
         );
@@ -991,10 +1076,10 @@
         let y = 160;
         state.answersLog.forEach((item, i) => {
           ctx.font = "bold 14px sans-serif";
-          const promptLines = wrapLines(ctx, `${item.num}. [${item.kind}] ${item.prompt}`, contentWidth - 12);
+          const promptLines = wrapLines(ctx, `${item.num}. ${item.kind} — ${item.prompt}`, contentWidth - 12);
 
           ctx.font = "13px sans-serif";
-          const ansLines = wrapLines(ctx, `Respuesta del estudiante: ${item.studentAnswer}`, contentWidth - 24);
+          const ansLines = wrapLines(ctx, `Respuesta: ${item.studentAnswer}`, contentWidth - 24);
           const refText = state.autoGrade
             ? `${item.isCorrect ? "Correcta" : "A revisar"} — Referencia: ${item.correctAnswer} | ${item.feedback}`
             : `Referencia: ${item.correctAnswer} | ${item.feedback}`;
@@ -1060,34 +1145,14 @@
         e.target.textContent = document.body.classList.contains("dark") ? "Modo claro" : "Modo oscuro";
       });
 
-      function applyIntroSettings(skipped) {
-        if (!skipped) {
-          state.studentName = document.getElementById("studentName").value.trim();
-          state.group = document.getElementById("studentGroup").value.trim();
-        } else {
-          state.studentName = "";
-          document.getElementById("studentName").value = "";
-          state.group = document.getElementById("studentGroup").value.trim();
-        }
-        state.orientation = document.getElementById("orientationSelect").value;
-        state.autoGrade = document.getElementById("autoGradeSelect").value === "1";
+      document.getElementById("btnTeacherClarification").addEventListener("click", () => {
+        document.getElementById("teacherPanel").classList.toggle("show");
+      });
 
-        syncHeaderAndControls();
-        renderQuestions();
-        document.getElementById("summaryBox").classList.remove("show");
-        document.getElementById("entryStatus").textContent = skipped
-          ? "Acceso sin registrar activo: puede ir directo a las consignas."
-          : "Datos de curso aplicados para esta sesión.";
+      document.getElementById("btnEnterNoReg").addEventListener("click", () => openFormScreen(false));
+      document.getElementById("btnEnterWithReg").addEventListener("click", () => openFormScreen(true));
+      document.getElementById("btnBackStart").addEventListener("click", backToStartScreen);
 
-        if (skipped) {
-          document.getElementById("equationsSection").scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }
-
-      document.getElementById("btnStart").addEventListener("click", () => applyIntroSettings(false));
-      document.getElementById("btnSkip").addEventListener("click", () => applyIntroSettings(true));
-      document.getElementById("orientationSelect").addEventListener("change", () => applyIntroSettings(false));
-      document.getElementById("autoGradeSelect").addEventListener("change", () => applyIntroSettings(false));
       document.getElementById("btnSubmit").addEventListener("click", evaluateForm);
       document.getElementById("btnReset").addEventListener("click", () => {
         state.submitted = false;
