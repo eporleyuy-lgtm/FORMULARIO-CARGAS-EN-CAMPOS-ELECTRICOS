@@ -3,489 +3,707 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Formulario de Física — Cargas en Campos Eléctricos Uniformes</title>
+  <title>Cargas en Campos Eléctricos Uniformes · 3.º EMS</title>
   <style>
     :root {
-      --bg: #f6f8fb;
-      --surface: #ffffff;
-      --surface-alt: #eef2f7;
-      --text: #16202a;
-      --muted: #4b5b6c;
-      --border: #cfd8e3;
-      --accent: #0f5c9e;
-      --accent-soft: #e3f0fb;
-      --ok: #146c43;
-      --ok-bg: #e6f4ec;
-      --err: #a61b29;
-      --err-bg: #fdebec;
-      --shadow: 0 6px 20px rgba(16, 32, 42, 0.07);
+      --bg: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-sub: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --positive: #dc2626;
+      --negative: #2563eb;
+      --field: #059669;
+      --velocity: #d97706;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --divider: #1e293b;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
 
     body.dark {
-      --bg: #0f161f;
-      --surface: #17212e;
-      --surface-alt: #202d3d;
-      --text: #eaf0f6;
-      --muted: #a6b6c8;
-      --border: #2c3e52;
-      --accent: #4aa3f0;
-      --accent-soft: #1b344d;
-      --ok: #4fd193;
-      --ok-bg: #133324;
-      --err: #ff7b88;
-      --err-bg: #3b171c;
-      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --bg: #0f172a;
+      --bg-card: #1e293b;
+      --bg-sub: #273549;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border: #475569;
+      --accent: #60a5fa;
+      --accent-hover: #93c5fd;
+      --accent-soft: #1e3a8a;
+      --positive: #f87171;
+      --negative: #60a5fa;
+      --field: #34d399;
+      --velocity: #fbbf24;
+      --ok: #4ade80;
+      --ok-bg: #14532d;
+      --err: #fca5a5;
+      --err-bg: #7f1d1d;
+      --divider: #94a3b8;
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
-      margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, sans-serif;
-      background: var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: background-color 0.2s, color 0.2s;
     }
 
-    /* Notación vectorial mediante CSS (sin caracteres combinantes Unicode) */
+    /* Notación vectorial en HTML mediante CSS (sin caracteres Unicode combinantes) */
     .vec {
       position: relative;
       display: inline-block;
       font-style: italic;
-      padding-top: 0.42em;
-      line-height: 1;
+      font-weight: 600;
+      padding-top: 0.22em;
+      margin: 0 0.08em;
     }
     .vec::before {
-      content: "";
+      content: "→";
       position: absolute;
-      top: 0.08em;
-      left: 0;
-      right: 0;
-      height: 0.09em;
-      background: currentColor;
-    }
-    .vec::after {
-      content: "";
-      position: absolute;
-      top: -0.04em;
-      right: -0.02em;
-      width: 0.32em;
-      height: 0.32em;
-      border-top: 0.09em solid currentColor;
-      border-right: 0.09em solid currentColor;
-      transform: rotate(45deg);
+      top: -0.34em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-style: normal;
+      font-size: 0.72em;
+      line-height: 1;
     }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 20px 16px 56px;
-    }
-
-    header.card,
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--border);
+      padding: 0.75rem 1.25rem;
       box-shadow: var(--shadow);
-      margin-bottom: 16px;
     }
 
-    .top-bar {
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
+      justify-content: space-between;
+      gap: 0.75rem;
     }
 
-    .badge {
-      display: inline-block;
-      background: var(--accent-soft);
-      color: var(--accent);
+    .header-title h1 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .header-title p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .orient-select {
+      font-family: inherit;
+      font-size: 0.9rem;
       font-weight: 600;
-      font-size: 0.85rem;
-      padding: 4px 10px;
-      border-radius: 999px;
+      min-height: 42px;
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      cursor: pointer;
     }
 
     button {
-      font: inherit;
-      cursor: pointer;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text);
-      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 0.92rem;
       font-weight: 600;
+      cursor: pointer;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 0.5rem 0.95rem;
+      min-height: 42px;
+      transition: all 0.15s ease;
     }
-    button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      background-color: var(--bg-sub);
     }
+
     button.primary {
-      background: var(--accent);
+      background-color: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
     }
-    button.ghost { background: transparent; }
 
-    h1 {
-      margin: 6px 0 8px;
-      font-size: 1.55rem;
-      line-height: 1.25;
+    body.dark button.primary {
+      color: #0f172a;
     }
 
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 0.92rem;
+    button.primary:hover:not(:disabled) {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
     }
 
-    .meta-item {
-      background: var(--surface-alt);
-      padding: 8px 12px;
-      border-radius: 8px;
+    main {
+      max-width: 1040px;
+      margin: 1.15rem auto 3rem auto;
+      padding: 0 1.25rem;
     }
 
-    .meta-label {
-      display: block;
-      font-size: 0.76rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .entry-buttons-top {
+    .meta-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      justify-content: space-between;
       align-items: center;
-      margin: 12px 0 16px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .teacher-panel {
-      display: none;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+      gap: 0.75rem;
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
       border-radius: 10px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      font-size: 0.9rem;
-    }
-    .teacher-panel.show { display: block; }
-    .teacher-panel ul {
-      margin: 8px 0 0;
-      padding-left: 20px;
-    }
-    .teacher-panel li { margin-bottom: 5px; }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
     }
 
-    label.field {
+    .meta-tags {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-      font-size: 0.9rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.88rem;
+    }
+
+    .meta-chip {
+      background-color: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem 0.75rem;
       font-weight: 600;
     }
 
-    input[type="text"],
-    select {
-      font: inherit;
-      font-weight: 400;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-    }
-
-    .actions-inline {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-      align-items: center;
-    }
-
-    .eq-box {
-      background: var(--surface-alt);
+    .scope-banner {
+      background-color: var(--bg-sub);
       border-left: 4px solid var(--accent);
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-top: 10px;
-      font-size: 0.95rem;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      font-size: 0.92rem;
+    }
+
+    .eq-card {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .eq-card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
     }
 
     .eq-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
-    }
-    .eq-list li { margin-bottom: 6px; }
-
-    .question {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 14px;
-      background: var(--surface);
-    }
-
-    .question-header {
+      padding-left: 1.25rem;
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 10px;
-      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.92rem;
     }
 
-    .q-tag {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 9px;
-      border-radius: 999px;
+    .hidden-by-mode {
+      display: none !important;
     }
 
-    .q-figure {
-      margin: 12px 0;
-      text-align: center;
-      background: #ffffff;
-      border: 1px solid var(--border);
+    .question-box {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border);
       border-radius: 10px;
-      padding: 10px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
     }
 
-    .q-figure img {
-      max-width: 100%;
-      width: 460px;
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+
+    .q-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.18rem 0.6rem;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .q-badge.level {
+      background-color: var(--bg-sub);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .question-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .q-diagram-wrap {
+      margin: 0.65rem 0 0.9rem 0;
+      background-color: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .q-diagram-wrap img {
+      width: 100%;
+      max-width: 460px;
       height: auto;
+      display: block;
       border-radius: 6px;
-      display: inline-block;
     }
 
-    .options {
-      display: grid;
-      gap: 8px;
-      margin-top: 10px;
+    .q-diagram-cap {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 0.4rem;
+      text-align: center;
+    }
+
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
     }
 
     .opt-label {
       display: flex;
       align-items: flex-start;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
+      gap: 0.65rem;
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
       cursor: pointer;
-      background: var(--surface-alt);
+      font-size: 0.94rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
-    .opt-label input { margin-top: 3px; }
+    .opt-label:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-sub);
+    }
+
+    .opt-label input[type="radio"] {
+      margin-top: 0.22rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .opt-label.correct {
+      background-color: var(--ok-bg);
+      border-color: var(--ok);
+      font-weight: 600;
+    }
+
+    .opt-label.incorrect {
+      background-color: var(--err-bg);
+      border-color: var(--err);
+    }
 
     .calc-input-wrap {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
-      margin-top: 10px;
+      gap: 0.65rem;
+      margin-top: 0.4rem;
     }
 
-    .feedback {
-      margin-top: 12px;
-      padding: 11px 13px;
-      border-radius: 9px;
-      font-size: 0.92rem;
+    .calc-input-wrap input[type="text"] {
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      min-width: 240px;
+    }
+
+    .calc-input-wrap input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .calc-unit {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .feedback-msg {
+      margin-top: 0.75rem;
+      padding: 0.7rem 0.9rem;
+      border-radius: 6px;
+      font-size: 0.91rem;
       display: none;
     }
-    .feedback.show { display: block; }
-    .feedback.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok); }
-    .feedback.err { background: var(--err-bg); color: var(--err); border: 1px solid var(--err); }
-    .feedback.info { background: var(--accent-soft); color: var(--text); border: 1px solid var(--accent); }
 
-    .summary-box {
-      display: none;
-      margin-top: 18px;
-      padding: 18px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
+    .feedback-msg.show {
+      display: block;
     }
-    .summary-box.show { display: block; }
 
-    .code-pill {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 7px;
+    .feedback-msg.ok {
+      background-color: var(--ok-bg);
+      border-left: 4px solid var(--ok);
+    }
+
+    .feedback-msg.err {
+      background-color: var(--err-bg);
+      border-left: 4px solid var(--err);
+    }
+
+    .feedback-msg.info {
+      background-color: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+    }
+
+    hr.q-divider {
+      border: 0;
+      height: 4px;
+      background-color: var(--divider);
+      margin: 1.2rem 0;
+      border-radius: 2px;
+    }
+
+    .submit-card {
+      margin-top: 1.5rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .comprobante-card {
+      margin-top: 1.25rem;
+      background-color: var(--bg-card);
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .comprobante-card.visible {
+      display: block;
+    }
+
+    .score-big {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .code-box {
       display: inline-block;
-      margin: 6px 0;
+      margin-top: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
       user-select: all;
     }
 
-    .sheet-status {
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.9rem;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      max-width: 620px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 1.35rem;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-card h2 {
+      font-size: 1.18rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-card p {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .field-lbl {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
-    .sheet-status.sending { background: var(--accent-soft); color: var(--accent); }
-    .sheet-status.ok { background: var(--ok-bg); color: var(--ok); }
-    .sheet-status.err { background: var(--err-bg); color: var(--err); }
 
-    .screen-hidden { display: none !important; }
-    .hidden-by-mode { display: none !important; }
-    .note-muted { font-size: 0.86rem; color: var(--muted); }
+    .field-lbl input,
+    .field-lbl select {
+      padding: 0.5rem 0.65rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+
+    .guide-section {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.91rem;
+    }
+
+    .guide-section h3 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .guide-section ul {
+      padding-left: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="card">
-      <div class="top-bar">
-        <span class="badge">Física · Campos Eléctricos Uniformes · 5 consignas (0 a 10)</span>
-        <button type="button" id="themeToggle">Modo oscuro</button>
+  <!-- Ventana emergente previa al ingreso -->
+  <div class="modal-backdrop" id="identModal" role="dialog" aria-modal="true" aria-labelledby="identTitle">
+    <div class="modal-card">
+      <div style="font-size:0.86rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem;">
+        Prof. Ernesto Medeiros · Física
       </div>
-      <h1 id="activityTitle">Cargas en campos eléctricos uniformes</h1>
-      <div class="meta-grid">
-        <div class="meta-item">
-          <span class="meta-label">Docente</span>
-          <strong>Prof. Ernesto Medeiros</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">Grupo / Curso</span>
-          <strong id="metaGrupo">No especificado</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">Orientación</span>
-          <strong id="metaOrientacion">Sin orientar / General</strong>
-        </div>
-        <div class="meta-item">
-          <span class="meta-label">Escala de calificación</span>
-          <strong>0 a 10 (5 consignas)</strong>
-        </div>
+      <h2 id="identTitle">Bienvenido · Identificación previa al formulario</h2>
+      <p>
+        Completa tus datos si ingresas desde CREA o Google Classroom, o elige <strong>Entrar sin registrar</strong> para explorar el formulario de inmediato.
+      </p>
+      <div class="form-grid">
+        <label class="field-lbl">
+          Nombre y apellido
+          <input type="text" id="inputNombre" placeholder="Ej.: Martín Sosa" />
+        </label>
+        <label class="field-lbl">
+          Grupo / Curso
+          <input type="text" id="inputGrupo" placeholder="Ej.: 3.º CT" />
+        </label>
+        <label class="field-lbl">
+          Orientación
+          <select id="modalOrient">
+            <option value="Ciencia y Tecnología">Ciencia y Tecnología</option>
+            <option value="Ciencias de la Vida">Ciencias de la Vida</option>
+          </select>
+        </label>
       </div>
-    </header>
+      <div class="modal-actions">
+        <button type="button" id="btnSaltar">Entrar sin registrar</button>
+        <button type="button" class="primary" id="btnGuardarIdent">Ingresar al formulario</button>
+      </div>
+    </div>
+  </div>
 
-    <!-- PANTALLA INICIAL: botones bien arriba + aclaración docente + registro opcional -->
-    <section class="card" id="startScreen">
-      <h2>Pantalla inicial</h2>
-      <p class="note-muted">
-        Elija cómo desea ingresar antes de pasar a las ecuaciones y las 5 consignas del formulario.
+  <!-- Ventana emergente de guía para docentes -->
+  <div class="modal-backdrop" id="docenteModal" role="dialog" aria-modal="true" aria-labelledby="docenteTitle">
+    <div class="modal-card">
+      <div style="font-size:0.86rem; font-weight:700; color:var(--accent); margin-bottom:0.2rem;">
+        Espacio docente · Prof. Ernesto Medeiros
+      </div>
+      <h2 id="docenteTitle">Enfoque didáctico y forma de uso en el aula</h2>
+      <p>
+        Recurso diseñado para el trabajo en clase y la evaluación formativa o de cierre en Educación Media Superior (escala de 0 a 10, 5 consignas de 2,0 puntos cada una).
       </p>
 
-      <div class="entry-buttons-top">
-        <button type="button" class="primary" id="btnEnterNoReg">Entrar sin registro</button>
-        <button type="button" class="primary" id="btnEnterWithReg">Comenzar con registro</button>
-        <button type="button" class="ghost" id="btnTeacherClarification">Aclaración para el docente</button>
-      </div>
-
-      <div class="teacher-panel" id="teacherPanel">
-        <strong>Aclaración para docentes que usen este formulario:</strong>
+      <div class="guide-section">
+        <h3>Enfoque realizado en el formulario</h3>
         <ul>
-          <li><strong>Uso sin Google Classroom:</strong> puede compartir este enlace directo para práctica o exploración libre sin necesidad de crear tarea en Classroom. Si desea usarlo en su propio espacio, guarde el archivo HTML y ajústelo según su curso.</li>
-          <li><strong>Parámetros por URL (opcionales):</strong> puede pasar por ejemplo <code>?grupo=6to&amp;orientacion=CV&amp;auto_calif=1</code> o <code>?orientacion=CT&amp;auto_calif=0</code>.</li>
-          <li><strong>Registro y respaldo:</strong> al cerrar, se envía un registro a la hoja de cálculo vinculada y se genera un código de comprobante más un ticket PNG con consignas y dibujos para imprimir o guardar.</li>
+          <li><strong>Cualitativo y cuantitativo multipaso:</strong> Combina análisis vectorial de fuerza eléctrica y equilibrio traslacional con problemas de cálculo de dos pasos (sin diferencia de potencial).</li>
+          <li><strong>Adaptación por orientación:</strong> En <em>Ciencias de la Vida</em> se evalúan cargas en campos uniformes sin movimiento de proyectiles; en <em>Ciencia y Tecnología</em> se incorporan problemas de trayectoria parabólica dentro de un campo eléctrico uniforme vertical.</li>
+          <li><strong>Notación y criterios físicos:</strong> Se emplea flecha superior en HTML para vectores (<span class="vec">F</span><sub>e</sub>, <span class="vec">E</span>, <span class="vec">a</span>) y unidades explícitas del Sistema Internacional.</li>
         </ul>
       </div>
 
-      <div>
-        <strong>Datos opcionales para ingreso con registro:</strong>
-        <div class="form-row">
-          <label class="field">
-            Nombre y apellido
-            <input type="text" id="studentName" placeholder="Ej.: Martín Sosa" />
-          </label>
-          <label class="field">
-            Grupo o curso
-            <input type="text" id="studentGroup" placeholder="Ej.: 6.º Física" />
-          </label>
-          <label class="field">
-            Orientación
-            <select id="orientationSelect">
-              <option value="">Sin orientar / General</option>
-              <option value="CV">CV (sin movimiento de proyectiles)</option>
-              <option value="CT">CT (con movimiento de proyectiles)</option>
-            </select>
-          </label>
-          <label class="field">
-            Calificación automática al cerrar
-            <select id="autoGradeSelect">
-              <option value="1">Activada (mostrar nota 0 a 10)</option>
-              <option value="0">Desactivada (solo comprobante y ticket)</option>
-            </select>
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <!-- PANTALLA DE FORMULARIO: ecuaciones + 5 preguntas -->
-    <div id="formScreen" class="screen-hidden">
-      <div class="actions-inline" style="margin-top:0; margin-bottom:14px;">
-        <button type="button" id="btnBackStart">Volver a pantalla inicial</button>
-        <span class="note-muted" id="modeBadgeText"></span>
+      <div class="guide-section">
+        <h3>Cómo se usa en clase, CREA y Classroom</h3>
+        <ul>
+          <li><strong>Acceso abierto o guiado:</strong> La ventana inicial permite entrar con o sin registro; desde el encabezado puedes cambiar la orientación o editar datos en cualquier momento.</li>
+          <li><strong>Parámetros por URL:</strong> Puedes pasar <code>nombre</code>, <code>curso</code>, <code>grupo</code>, <code>orientacion</code>, <code>actividad</code>, <code>tarea</code> y <code>auto_calif</code> desde CREA o Classroom.</li>
+          <li><strong>Respaldo, comprobante y ticket en PDF:</strong> Al calificar, se envía el registro a la planilla conectada por Apps Script, se genera el código de comprobante y se descarga el <strong>ticket en PDF</strong> con los esquemas, consignas, respuestas y retroalimentación.</li>
+        </ul>
       </div>
 
-      <section class="card" id="equationsSection">
-        <h2>Resumen de ecuaciones (sin diferencia de potencial)</h2>
-        <div class="eq-box">
-          <ul class="eq-list">
-            <li>Fuerza eléctrica y campo eléctrico uniforme: <span class="vec">F</span><sub>e</sub> = <em>q</em> · <span class="vec">E</span> ; módulo: <em>F</em><sub>e</sub> = |<em>q</em>| · <em>E</em> (en Newton, Coulomb y Newton por Coulomb).</li>
-            <li>Sentido de <span class="vec">F</span><sub>e</sub>: igual sentido que <span class="vec">E</span> si <em>q</em> &gt; 0, y sentido opuesto si <em>q</em> &lt; 0, sobre la misma dirección.</li>
-            <li>Segunda ley de Newton: <span class="vec">F</span><sub>neta</sub> = <em>m</em> · <span class="vec">a</span>. En equilibrio traslacional: <span class="vec">F</span><sub>neta</sub> = <span class="vec">0</span>.</li>
-            <li>Cinemática en dirección de aceleración constante: <em>x</em> = <em>x</em><sub>0</sub> + <em>v</em><sub>0</sub> · <em>t</em> + (1/2) · <em>a</em> · <em>t</em><sup>2</sup> ; <em>v</em> = <em>v</em><sub>0</sub> + <em>a</em> · <em>t</em>.</li>
-            <li id="eqProjectileItem"><strong>Solo orientación CT (movimiento de proyectiles):</strong> eje horizontal uniforme <em>x</em> = <em>v</em><sub>0<em>x</em></sub> · <em>t</em> y eje vertical uniformemente variado con aceleración constante <em>a</em><sub><em>y</em></sub> = <em>F</em><sub><em>y</em></sub> / <em>m</em>.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="card" id="questionsSection">
-        <h2>Consignas y problemas de cálculo (5 consignas · escala 0 a 10)</h2>
-        <p class="note-muted">
-          Cada consigna vale 2,0 puntos en la escala de 0 a 10. Use coma decimal cuando corresponda (por ejemplo, 1,5).
-        </p>
-        <div id="questionsContainer"></div>
-
-        <div class="actions-inline">
-          <button type="button" class="primary" id="btnSubmit">Cerrar, registrar y evaluar</button>
-          <button type="button" id="btnReset">Reiniciar respuestas</button>
-        </div>
-
-        <div class="summary-box" id="summaryBox">
-          <h3>Comprobante de cierre</h3>
-          <div id="summaryDetails"></div>
-          <div id="sheetSyncStatus" class="sheet-status sending">Preparando envío a hoja de cálculo...</div>
-          <div class="actions-inline">
-            <button type="button" class="primary" id="btnDownloadTicket">Descargar ticket de salida (PNG)</button>
-            <button type="button" id="btnCopyCode">Copiar código de cierre</button>
-          </div>
-        </div>
-      </section>
+      <div class="modal-actions">
+        <button type="button" class="primary" id="btnCerrarDocente">Cerrar guía</button>
+      </div>
     </div>
   </div>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-title">
+        <h1 id="mainTitle">Cargas en Campos Eléctricos Uniformes (5 consignas)</h1>
+        <p id="headerSub">Física · 3.º EMS · Ciencia y Tecnología · Liceo I.P.O.L.L. · Prof. Ernesto Medeiros</p>
+      </div>
+      <div class="header-actions">
+        <select id="selOrient" class="orient-select" aria-label="Orientación">
+          <option value="Ciencia y Tecnología" selected>Ciencia y Tecnología</option>
+          <option value="Ciencias de la Vida">Ciencias de la Vida</option>
+        </select>
+        <button type="button" id="btnDocente">👩‍🏫 Guía docente</button>
+        <button type="button" id="btnTheme">🌙 Modo oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="meta-bar">
+      <div class="meta-tags">
+        <span class="meta-chip">Estudiante: <span id="chipEstudiante">Exploración libre</span></span>
+        <span class="meta-chip">Curso: <span id="chipCurso">3.º EMS</span></span>
+        <span class="meta-chip">Grupo: <span id="chipGrupo">3.º CT</span></span>
+        <span class="meta-chip">Escala: <strong>0 a 10 (2,0 pts c/u)</strong></span>
+        <span class="meta-chip" id="chipActividadWrap" style="display:none;">Actividad: <span id="chipActividad"></span></span>
+        <span class="meta-chip" id="chipTareaWrap" style="display:none;">Tarea: <span id="chipTarea"></span></span>
+      </div>
+      <button type="button" id="btnEditarIdent">✏️ Datos / Grupo</button>
+    </div>
+
+    <div class="scope-banner" id="scopeBanner"></div>
+
+    <section class="eq-card" aria-labelledby="eqHeading">
+      <h2 id="eqHeading">Resumen de ecuaciones (sin diferencia de potencial)</h2>
+      <ul class="eq-list">
+        <li>Fuerza eléctrica y campo eléctrico uniforme: <span class="vec">F</span><sub>e</sub> = <em>q</em> · <span class="vec">E</span> ; módulo: <em>F</em><sub>e</sub> = |<em>q</em>| · <em>E</em> (en Newton, Coulomb y Newton por Coulomb).</li>
+        <li>Sentido de <span class="vec">F</span><sub>e</sub>: igual sentido que <span class="vec">E</span> si <em>q</em> &gt; 0, y sentido opuesto si <em>q</em> &lt; 0, sobre la misma dirección.</li>
+        <li>Segunda ley de Newton: <span class="vec">F</span><sub>neta</sub> = <em>m</em> · <span class="vec">a</span>. En equilibrio traslacional: <span class="vec">F</span><sub>neta</sub> = <span class="vec">0</span>.</li>
+        <li>Cinemática en dirección de aceleración constante: <em>x</em> = <em>x</em><sub>0</sub> + <em>v</em><sub>0</sub> · <em>t</em> + (1/2) · <em>a</em> · <em>t</em><sup>2</sup> ; <em>v</em> = <em>v</em><sub>0</sub> + <em>a</em> · <em>t</em>.</li>
+        <li id="eqProjectileItem"><strong>Solo orientación Ciencia y Tecnología (movimiento de proyectiles):</strong> eje horizontal uniforme <em>x</em> = <em>v</em><sub>0<em>x</em></sub> · <em>t</em> y eje vertical uniformemente variado con aceleración constante <em>a</em><sub><em>y</em></sub> = <em>F</em><sub><em>y</em></sub> / <em>m</em>.</li>
+      </ul>
+    </section>
+
+    <form id="evalForm" novalidate>
+      <div id="consignasContainer"></div>
+
+      <div class="submit-card">
+        <div>
+          <strong>Calificar evaluación y generar comprobante</strong>
+          <div style="font-size:0.88rem; color:var(--text-muted);">
+            Calcula la nota en escala de 0 a 10 (2,0 puntos cada consigna), envía el registro a la planilla, genera el código para Classroom o CREA y habilita el ticket de salida en PDF con esquemas y retroalimentación.
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.6rem;">
+          <button type="button" id="btnLimpiar">Limpiar</button>
+          <button type="submit" class="primary" id="btnCalificar">Calificar evaluación</button>
+        </div>
+      </div>
+    </form>
+
+    <section class="comprobante-card" id="comprobanteCard" aria-live="polite">
+      <div class="score-big" id="notaFinal">Calificación: 0,0 / 10</div>
+      <p id="resumenAciertos" style="margin-top:0.25rem; font-size:0.94rem;"></p>
+
+      <div style="margin-top:0.75rem;">
+        <strong>Código de comprobante para Classroom o CREA:</strong><br />
+        <span class="code-box" id="codigoCierre">---</span>
+      </div>
+      <div id="estadoPlanilla" style="margin-top:0.4rem; font-size:0.85rem; color:var(--text-muted);"></div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:0.65rem; margin-top:1rem;">
+        <button type="button" id="btnCopiarCodigo">📋 Copiar código</button>
+        <button type="button" class="primary" id="btnDescargarPDF">📄 Descargar ticket en PDF</button>
+      </div>
+    </section>
+  </main>
 
   <script>
     (function () {
       const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxdB15oQsI2UJ0mt4m710JbOxuu3plpWkog9Nu4Z5BQ8L6Xlcxqs2BBm6UIlMIcKOXqow/exec";
 
-      // Imágenes vectoriales SVG integradas como data URI: líneas de campo con flecha en el centro
+      /* ================= IMÁGENES VECTORIALES SVG INTEGRALES ================= */
       const IMG_FIELD_HORIZONTAL = "data:image/svg+xml;utf8," + encodeURIComponent(`
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260">
           <rect width="640" height="260" fill="#ffffff"/>
@@ -552,61 +770,98 @@
         </svg>
       `);
 
+      /* ================= PARÁMETROS URL Y ESTADO ================= */
       const params = new URLSearchParams(window.location.search);
 
+      function normalizeOrientParam(raw) {
+        const val = String(raw || "").trim().toLowerCase();
+        if (val === "cv" || val.includes("vida")) return "Ciencias de la Vida";
+        return "Ciencia y Tecnología";
+      }
+
+      const rawOrient = params.get("orientacion");
+      const defaultOrient = rawOrient ? normalizeOrientParam(rawOrient) : "Ciencia y Tecnología";
+      const defaultGrupo = params.get("grupo") || (defaultOrient === "Ciencias de la Vida" ? "3.º CV" : "3.º CT");
+
       const state = {
-        registeredMode: false,
-        studentName: params.get("alumno") || params.get("nombre") || "",
-        group: params.get("grupo") || params.get("curso") || "",
-        orientation: (params.get("orientacion") || "").toUpperCase(),
-        activityName: params.get("actividad") || params.get("tarea") || "Cargas en campos eléctricos uniformes",
-        autoGrade: params.get("auto_calif") === "0" ? false : true,
-        submitted: false,
-        scoreTen: 0,
-        correctCount: 0,
-        totalCount: 5,
-        receiptCode: "",
-        answersLog: []
+        nombre: params.get("nombre") || params.get("estudiante") || params.get("alumno") || "",
+        curso: params.get("curso") || "3.º EMS",
+        grupo: defaultGrupo,
+        orientacion: defaultOrient,
+        actividad: params.get("actividad") || "Cargas en campos eléctricos uniformes",
+        tarea: params.get("tarea") || "",
+        autoGrade: params.get("auto_calif") === "0" ? false : true
       };
 
-      // Conjuntos de exactamente 5 consignas para facilitar la escala de 0 a 10 (2 puntos cada una)
-      // Si orientation === "CV" (o general), se usan 5 consignas sin movimiento de proyectiles.
-      // Si orientation === "CT", se usan 5 consignas incluyendo movimiento de proyectiles.
+      let lastResult = null;
+      const renderedChoices = {};
+
+      /* ================= TEMA Y ORIENTACIÓN ================= */
+      const btnTheme = document.getElementById("btnTheme");
+      btnTheme.addEventListener("click", () => {
+        document.body.classList.toggle("dark");
+        const dark = document.body.classList.contains("dark");
+        btnTheme.textContent = dark ? "☀️ Modo claro" : "🌙 Modo oscuro";
+      });
+
+      const selOrient = document.getElementById("selOrient");
+      const modalOrient = document.getElementById("modalOrient");
+
+      function isCienciasDeLaVida() {
+        return state.orientacion.toLowerCase().includes("vida");
+      }
+
+      function syncOrientacion(valor) {
+        const match = Array.from(selOrient.options).find(
+          (o) => o.value.toLowerCase() === String(valor).toLowerCase()
+        );
+        state.orientacion = match ? match.value : normalizeOrientParam(valor);
+        selOrient.value = state.orientacion;
+        modalOrient.value = state.orientacion;
+      }
+
+      /* ================= CONSIGNAS (5 POR ORIENTACIÓN · 2,0 PTS C/U) ================= */
       const QUESTIONS_NO_PROJECTILES = [
         {
           id: "q1",
-          kind: "Cualitativa (2,0 pts)",
+          eje: "Cualitativa (2,0 pts)",
+          dificultad: "Consigna 1 de 5",
           image: IMG_FIELD_HORIZONTAL,
+          caption: "Líneas de campo eléctrico horizontales paralelas con flecha en el centro y esfera cargada.",
           imageAlt: "Líneas de campo eléctrico horizontales paralelas con flecha en el centro y una esfera cargada",
           prompt: "En el esquema se representan líneas de campo eléctrico uniformes con una flecha en el centro apuntando hacia la derecha. Si la esfera central tiene carga negativa, ¿hacia qué sentido apunta la fuerza eléctrica sobre ella?",
           options: [
-            "Hacia la izquierda (sentido opuesto al campo, sobre la misma dirección horizontal).",
-            "Hacia la derecha (mismo sentido que el campo).",
-            "Hacia arriba en dirección vertical.",
-            "No tiene sentido definido porque el campo es uniforme."
+            { id: "a", text: "Hacia la izquierda (sentido opuesto al campo, sobre la misma dirección horizontal)." },
+            { id: "b", text: "Hacia la derecha (mismo sentido que el campo)." },
+            { id: "c", text: "Hacia arriba en dirección vertical." },
+            { id: "d", text: "No tiene sentido definido porque el campo es uniforme." }
           ],
-          correctIndex: 0,
+          correctId: "a",
           feedback: "Para q < 0, la fuerza eléctrica tiene la misma dirección horizontal que el campo pero sentido opuesto (hacia la izquierda)."
         },
         {
           id: "q2",
-          kind: "Cualitativa (2,0 pts)",
+          eje: "Cualitativa (2,0 pts)",
+          dificultad: "Consigna 2 de 5",
           image: IMG_EQUILIBRIUM_VERTICAL,
+          caption: "Campo eléctrico uniforme vertical entre placas paralelas con flecha central hacia abajo y esfera.",
           imageAlt: "Campo eléctrico uniforme vertical entre placas paralelas con flecha central hacia abajo y esfera",
           prompt: "En el esquema de campo eléctrico uniforme vertical (flecha central hacia abajo), la esfera permanece en equilibrio traslacional. ¿Qué relación se cumple entre las fuerzas verticales?",
           options: [
-            "La fuerza eléctrica y el peso se equilibran, de modo que la fuerza neta es nula.",
-            "La fuerza eléctrica es mayor que el peso y acelera la esfera hacia abajo.",
-            "El peso es cero por estar entre dos placas.",
-            "La aceleración es constante y distinta de cero."
+            { id: "a", text: "La fuerza eléctrica y el peso se equilibran, de modo que la fuerza neta es nula." },
+            { id: "b", text: "La fuerza eléctrica es mayor que el peso y acelera la esfera hacia abajo." },
+            { id: "c", text: "El peso es cero por estar entre dos placas." },
+            { id: "d", text: "La aceleración es constante y distinta de cero." }
           ],
-          correctIndex: 0,
+          correctId: "a",
           feedback: "En equilibrio traslacional, la suma de fuerzas es nula: la fuerza eléctrica compensa al peso."
         },
         {
           id: "q3",
-          kind: "Cálculo multipaso (2,0 pts)",
+          eje: "Cálculo multipaso (2,0 pts)",
+          dificultad: "Consigna 3 de 5",
           image: IMG_FIELD_HORIZONTAL,
+          caption: "Carga puntual positiva en campo eléctrico uniforme horizontal.",
           imageAlt: "Esquema de carga en campo eléctrico uniforme horizontal",
           prompt: "Paso 1 y Paso 2: Una partícula de masa 2,0 × 10⁻³ kilogramos y carga q = +4,0 × 10⁻⁶ Coulomb está en un campo eléctrico uniforme de módulo 500 Newton por Coulomb (sin rozamiento). Calcule el módulo de su aceleración en metros por segundo al cuadrado.",
           answer: 1.0,
@@ -616,8 +871,10 @@
         },
         {
           id: "q4",
-          kind: "Cálculo multipaso (2,0 pts)",
+          eje: "Cálculo multipaso (2,0 pts)",
+          dificultad: "Consigna 4 de 5",
           image: null,
+          caption: "",
           prompt: "Paso 1 y Paso 2: Una carga parte del reposo en un campo eléctrico uniforme y adquiere una aceleración constante de 0,80 metro por segundo al cuadrado durante 3,0 segundos. Calcule la rapidez alcanzada al final de ese intervalo en metros por segundo.",
           answer: 2.4,
           tolerance: 0.1,
@@ -626,8 +883,10 @@
         },
         {
           id: "q5",
-          kind: "Cálculo multipaso (2,0 pts)",
+          eje: "Cálculo multipaso (2,0 pts)",
+          dificultad: "Consigna 5 de 5",
           image: IMG_EQUILIBRIUM_VERTICAL,
+          caption: "Carga puntual positiva sometida a fuerza eléctrica en campo uniforme vertical.",
           imageAlt: "Esquema de carga en campo eléctrico uniforme vertical",
           prompt: "Paso 1 y Paso 2: Una partícula de carga q = +3,0 × 10⁻⁶ Coulomb experimenta una fuerza eléctrica de 1,5 × 10⁻³ Newton en un campo eléctrico uniforme. Calcule el módulo del campo eléctrico en Newton por Coulomb.",
           answer: 500,
@@ -640,38 +899,44 @@
       const QUESTIONS_CT_PROJECTILES = [
         {
           id: "ct1",
-          kind: "Cualitativa (2,0 pts)",
+          eje: "Cualitativa (2,0 pts)",
+          dificultad: "Consigna 1 de 5",
           image: IMG_FIELD_HORIZONTAL,
+          caption: "Líneas de campo eléctrico horizontales paralelas con flecha en el centro y esfera cargada.",
           imageAlt: "Líneas de campo eléctrico horizontales paralelas con flecha en el centro y una esfera cargada",
           prompt: "En el esquema se representan líneas de campo eléctrico uniformes con una flecha en el centro apuntando hacia la derecha. Si la esfera central tiene carga negativa, ¿hacia qué sentido apunta la fuerza eléctrica sobre ella?",
           options: [
-            "Hacia la izquierda (sentido opuesto al campo, sobre la misma dirección horizontal).",
-            "Hacia la derecha (mismo sentido que el campo).",
-            "Hacia arriba en dirección vertical.",
-            "No tiene sentido definido porque el campo es uniforme."
+            { id: "a", text: "Hacia la izquierda (sentido opuesto al campo, sobre la misma dirección horizontal)." },
+            { id: "b", text: "Hacia la derecha (mismo sentido que el campo)." },
+            { id: "c", text: "Hacia arriba en dirección vertical." },
+            { id: "d", text: "No tiene sentido definido porque el campo es uniforme." }
           ],
-          correctIndex: 0,
+          correctId: "a",
           feedback: "Para q < 0, la fuerza eléctrica tiene la misma dirección horizontal que el campo pero sentido opuesto (hacia la izquierda)."
         },
         {
           id: "ct2",
-          kind: "Cualitativa · Proyectiles (2,0 pts)",
+          eje: "Cualitativa · Proyectiles (2,0 pts)",
+          dificultad: "Consigna 2 de 5",
           image: IMG_PROJECTILE_CT,
+          caption: "Trayectoria curva de partícula cargada ingresando perpendicularmente en campo eléctrico uniforme.",
           imageAlt: "Trayectoria curva de carga en campo eléctrico uniforme vertical",
-          prompt: "Orientación CT: En la trayectoria curva de la imagen (campo eléctrico uniforme vertical), si se duplica la rapidez inicial horizontal de entrada manteniendo el ancho horizontal del campo, ¿qué ocurre con el tiempo de permanencia dentro del campo?",
+          prompt: "Orientación Ciencia y Tecnología: En la trayectoria curva de la imagen (campo eléctrico uniforme vertical), si se duplica la rapidez inicial horizontal de entrada manteniendo el ancho horizontal del campo, ¿qué ocurre con el tiempo de permanencia dentro del campo?",
           options: [
-            "Se reduce a la mitad, porque la componente horizontal de la velocidad es constante.",
-            "Se duplica, porque la fuerza vertical es mayor.",
-            "Permanece igual porque la aceleración vertical no cambia.",
-            "Se hace cero al entrar al campo."
+            { id: "a", text: "Se reduce a la mitad, porque la componente horizontal de la velocidad es constante." },
+            { id: "b", text: "Se duplica, porque la fuerza vertical es mayor." },
+            { id: "c", text: "Permanece igual porque la aceleración vertical no cambia." },
+            { id: "d", text: "Se hace cero al entrar al campo." }
           ],
-          correctIndex: 0,
+          correctId: "a",
           feedback: "Como la velocidad horizontal es constante, t = Δx / v_x; al duplicar v_x, el tiempo se reduce a la mitad."
         },
         {
           id: "ct3",
-          kind: "Cálculo multipaso (2,0 pts)",
+          eje: "Cálculo multipaso (2,0 pts)",
+          dificultad: "Consigna 3 de 5",
           image: IMG_FIELD_HORIZONTAL,
+          caption: "Carga puntual positiva en campo eléctrico uniforme horizontal.",
           imageAlt: "Esquema de carga en campo eléctrico uniforme horizontal",
           prompt: "Paso 1 y Paso 2: Una partícula de masa 2,0 × 10⁻³ kilogramos y carga q = +4,0 × 10⁻⁶ Coulomb está en un campo eléctrico uniforme de módulo 500 Newton por Coulomb (sin rozamiento). Calcule el módulo de su aceleración en metros por segundo al cuadrado.",
           answer: 1.0,
@@ -681,10 +946,12 @@
         },
         {
           id: "ct4",
-          kind: "Cálculo multipaso · Proyectiles (2,0 pts)",
+          eje: "Cálculo multipaso · Proyectiles (2,0 pts)",
+          dificultad: "Consigna 4 de 5",
           image: IMG_PROJECTILE_CT,
+          caption: "Ingreso horizontal en campo eléctrico uniforme vertical con trayectoria parabólica.",
           imageAlt: "Partícula ingresando horizontalmente en campo eléctrico uniforme vertical con trayectoria curva",
-          prompt: "Orientación CT (Paso 1 y Paso 2): Una carga entra horizontalmente con rapidez inicial de 4,0 metros por segundo en una región de campo eléctrico uniforme vertical que le produce una aceleración vertical constante de 2,0 metros por segundo al cuadrado. Si recorre horizontalmente 6,0 metros dentro del campo, calcule el tiempo de vuelo dentro del campo en segundos.",
+          prompt: "Orientación Ciencia y Tecnología (Paso 1 y Paso 2): Una carga entra horizontalmente con rapidez inicial de 4,0 metros por segundo en una región de campo eléctrico uniforme vertical que le produce una aceleración vertical constante de 2,0 metros por segundo al cuadrado. Si recorre horizontalmente 6,0 metros dentro del campo, calcule el tiempo de vuelo dentro del campo en segundos.",
           answer: 1.5,
           tolerance: 0.08,
           unitText: "segundos",
@@ -692,16 +959,122 @@
         },
         {
           id: "ct5",
-          kind: "Cálculo multipaso · Proyectiles (2,0 pts)",
+          eje: "Cálculo multipaso · Proyectiles (2,0 pts)",
+          dificultad: "Consigna 5 de 5",
           image: IMG_PROJECTILE_CT,
+          caption: "Desplazamiento vertical de una carga dentro de un campo eléctrico uniforme vertical.",
           imageAlt: "Desplazamiento vertical en campo eléctrico uniforme vertical",
-          prompt: "Orientación CT (Paso 1 y Paso 2): En la misma situación del problema anterior (t = 1,5 segundos y aceleración vertical constante de 2,0 metros por segundo al cuadrado partiendo de velocidad vertical inicial nula), calcule el desplazamiento vertical en metros.",
+          prompt: "Orientación Ciencia y Tecnología (Paso 1 y Paso 2): En la misma situación del problema anterior (t = 1,5 segundos y aceleración vertical constante de 2,0 metros por segundo al cuadrado partiendo de velocidad vertical inicial nula), calcule el desplazamiento vertical en metros.",
           answer: 2.25,
           tolerance: 0.1,
           unitText: "metros",
           feedback: "En el eje vertical (MRUV): Δy = (1/2) · a_y · t² = (1/2) · 2,0 · (1,5)² = 2,25 metros."
         }
       ];
+
+      function getActiveConsignas() {
+        return isCienciasDeLaVida() ? QUESTIONS_NO_PROJECTILES : QUESTIONS_CT_PROJECTILES;
+      }
+
+      function refreshHeaderMeta() {
+        const activeList = getActiveConsignas();
+        document.getElementById("mainTitle").textContent =
+          `Cargas en Campos Eléctricos Uniformes (${activeList.length} consignas)`;
+        document.getElementById("chipEstudiante").textContent = state.nombre.trim() || "Exploración libre";
+        document.getElementById("chipCurso").textContent = state.curso;
+        document.getElementById("chipGrupo").textContent = state.grupo;
+        document.getElementById("headerSub").textContent =
+          `Física · ${state.curso} · ${state.orientacion} · Liceo I.P.O.L.L. · Prof. Ernesto Medeiros`;
+
+        if (state.actividad) {
+          document.getElementById("chipActividadWrap").style.display = "";
+          document.getElementById("chipActividad").textContent = state.actividad;
+        }
+        if (state.tarea) {
+          document.getElementById("chipTareaWrap").style.display = "";
+          document.getElementById("chipTarea").textContent = state.tarea;
+        }
+
+        const projItem = document.getElementById("eqProjectileItem");
+        if (isCienciasDeLaVida()) {
+          projItem.classList.add("hidden-by-mode");
+        } else {
+          projItem.classList.remove("hidden-by-mode");
+        }
+
+        document.getElementById("scopeBanner").innerHTML = isCienciasDeLaVida()
+          ? "<strong>Análisis cualitativo y cálculo multipaso para Ciencias de la Vida (sin movimiento de proyectiles):</strong> Resuelve las 5 consignas (2,0 puntos cada una en escala de 0 a 10). Usa coma decimal cuando corresponda (por ejemplo, 1,5)."
+          : "<strong>Análisis cualitativo y cálculo multipaso para Ciencia y Tecnología (con movimiento de proyectiles):</strong> Resuelve las 5 consignas (2,0 puntos cada una en escala de 0 a 10). Usa coma decimal cuando corresponda (por ejemplo, 1,5).";
+      }
+
+      syncOrientacion(state.orientacion);
+
+      selOrient.addEventListener("change", () => {
+        syncOrientacion(selOrient.value);
+        refreshHeaderMeta();
+        renderConsignas();
+        document.getElementById("comprobanteCard").classList.remove("visible");
+        lastResult = null;
+      });
+
+      /* ================= VENTANA EMERGENTE INICIAL Y GUÍA DOCENTE ================= */
+      const identModal = document.getElementById("identModal");
+      const docenteModal = document.getElementById("docenteModal");
+
+      function abrirModalIdent() {
+        document.getElementById("inputNombre").value = state.nombre;
+        document.getElementById("inputGrupo").value = state.grupo;
+        modalOrient.value = state.orientacion;
+        identModal.classList.add("open");
+      }
+
+      if (!state.nombre.trim()) {
+        identModal.classList.add("open");
+      }
+
+      document.getElementById("btnSaltar").addEventListener("click", () => {
+        const prevOrient = state.orientacion;
+        syncOrientacion(modalOrient.value);
+        refreshHeaderMeta();
+        if (prevOrient !== state.orientacion) renderConsignas();
+        identModal.classList.remove("open");
+      });
+
+      document.getElementById("btnGuardarIdent").addEventListener("click", () => {
+        const n = document.getElementById("inputNombre").value.trim();
+        const g = document.getElementById("inputGrupo").value.trim();
+        const prevOrient = state.orientacion;
+        if (n) state.nombre = n;
+        if (g) state.grupo = g;
+        syncOrientacion(modalOrient.value);
+        refreshHeaderMeta();
+        if (prevOrient !== state.orientacion) renderConsignas();
+        identModal.classList.remove("open");
+      });
+
+      document.getElementById("btnEditarIdent").addEventListener("click", abrirModalIdent);
+
+      document.getElementById("btnDocente").addEventListener("click", () => {
+        docenteModal.classList.add("open");
+      });
+
+      document.getElementById("btnCerrarDocente").addEventListener("click", () => {
+        docenteModal.classList.remove("open");
+      });
+
+      docenteModal.addEventListener("click", (e) => {
+        if (e.target === docenteModal) docenteModal.classList.remove("open");
+      });
+
+      /* ================= UTILIDADES Y RENDERIZADO DE CONSIGNAS ================= */
+      function shuffleArray(list) {
+        const arr = list.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
 
       function parseDecimal(val) {
         if (typeof val !== "string") return NaN;
@@ -710,467 +1083,495 @@
         return Number(clean);
       }
 
-      function formatDecimal(num, decimals = 1) {
+      function formatGrade(val) {
+        return Number(val).toFixed(1).replace(".", ",");
+      }
+
+      function formatDecimal(num, decimals = 2) {
         if (!Number.isFinite(num)) return "—";
         return num.toFixed(decimals).replace(".", ",");
       }
 
-      function shuffleArray(arr) {
-        const copy = arr.slice();
-        for (let i = copy.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [copy[i], copy[j]] = [copy[j], copy[i]];
-        }
-        return copy;
+      function stripTags(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
       }
 
-      function getActiveQuestions() {
-        return state.orientation === "CT" ? QUESTIONS_CT_PROJECTILES : QUESTIONS_NO_PROJECTILES;
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
 
-      function syncHeaderAndControls() {
-        document.getElementById("activityTitle").textContent = state.activityName;
-        document.getElementById("metaGrupo").textContent = state.group || "No especificado";
-        document.getElementById("metaOrientacion").textContent = state.orientation
-          ? (state.orientation === "CV" ? "CV (sin proyectiles)" : "CT (con proyectiles)")
-          : "Sin orientar / General";
-
-        document.getElementById("studentName").value = state.studentName;
-        document.getElementById("studentGroup").value = state.group;
-        document.getElementById("orientationSelect").value = state.orientation;
-        document.getElementById("autoGradeSelect").value = state.autoGrade ? "1" : "0";
-
-        const projItem = document.getElementById("eqProjectileItem");
-        if (state.orientation === "CT") {
-          projItem.classList.remove("hidden-by-mode");
-        } else {
-          projItem.classList.add("hidden-by-mode");
-        }
-      }
-
-      function openFormScreen(withRegistration) {
-        state.registeredMode = withRegistration;
-        if (withRegistration) {
-          state.studentName = document.getElementById("studentName").value.trim();
-          state.group = document.getElementById("studentGroup").value.trim();
-        } else {
-          state.studentName = "";
-          document.getElementById("studentName").value = "";
-        }
-        state.orientation = document.getElementById("orientationSelect").value;
-        state.autoGrade = document.getElementById("autoGradeSelect").value === "1";
-
-        syncHeaderAndControls();
-        renderQuestions();
-        document.getElementById("summaryBox").classList.remove("show");
-
-        document.getElementById("modeBadgeText").textContent = withRegistration
-          ? `Modo con registro · ${state.studentName || "Sin nombre"}`
-          : "Modo sin registro (acceso directo)";
-
-        document.getElementById("startScreen").classList.add("screen-hidden");
-        document.getElementById("formScreen").classList.remove("screen-hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      function backToStartScreen() {
-        document.getElementById("formScreen").classList.add("screen-hidden");
-        document.getElementById("startScreen").classList.remove("screen-hidden");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-
-      function renderQuestions() {
-        const container = document.getElementById("questionsContainer");
+      function renderConsignas() {
+        const container = document.getElementById("consignasContainer");
         container.innerHTML = "";
-        const active = getActiveQuestions();
+        const activeList = getActiveConsignas();
 
-        active.forEach((q, idx) => {
-          const wrapper = document.createElement("div");
-          wrapper.className = "question";
+        activeList.forEach((item, idx) => {
+          const box = document.createElement("article");
+          box.className = "question-box";
+          box.dataset.qid = item.id;
 
-          const header = document.createElement("div");
-          header.className = "question-header";
-          header.innerHTML = `<strong>Consigna ${idx + 1} de 5</strong><span class="q-tag">${q.kind}</span>`;
-          wrapper.appendChild(header);
+          let bodyHtml = "";
+          if (item.options) {
+            const shuffled = shuffleArray(item.options);
+            renderedChoices[item.id] = shuffled;
 
-          const p = document.createElement("p");
-          p.textContent = q.prompt;
-          wrapper.appendChild(p);
-
-          if (q.image) {
-            const fig = document.createElement("div");
-            fig.className = "q-figure";
-            const img = document.createElement("img");
-            img.src = q.image;
-            img.alt = q.imageAlt;
-            fig.appendChild(img);
-            wrapper.appendChild(fig);
-          }
-
-          if (q.options) {
-            const optsDiv = document.createElement("div");
-            optsDiv.className = "options";
-            const indexed = q.options.map((text, origIdx) => ({ text, origIdx }));
-            const mixed = shuffleArray(indexed);
-
-            mixed.forEach((item) => {
-              const lbl = document.createElement("label");
-              lbl.className = "opt-label";
-              const radio = document.createElement("input");
-              radio.type = "radio";
-              radio.name = q.id;
-              radio.value = String(item.origIdx);
-              lbl.appendChild(radio);
-              const span = document.createElement("span");
-              span.textContent = item.text;
-              lbl.appendChild(span);
-              optsDiv.appendChild(lbl);
-            });
-            wrapper.appendChild(optsDiv);
+            const optsHtml = shuffled
+              .map((opt, oIdx) => {
+                const letter = String.fromCharCode(65 + oIdx);
+                return `
+                  <label class="opt-label" data-opt="${opt.id}">
+                    <input type="radio" name="${item.id}" value="${opt.id}" />
+                    <span><strong>${letter}.</strong> ${opt.text}</span>
+                  </label>
+                `;
+              })
+              .join("");
+            bodyHtml = `<div class="options-list">${optsHtml}</div>`;
           } else {
-            const calcWrap = document.createElement("div");
-            calcWrap.className = "calc-input-wrap";
-            const input = document.createElement("input");
-            input.type = "text";
-            input.id = "input_" + q.id;
-            input.placeholder = "Escriba el valor numérico (ej.: 1,5)";
-            const unitSpan = document.createElement("span");
-            unitSpan.className = "note-muted";
-            unitSpan.textContent = "Unidad: " + q.unitText;
-            calcWrap.appendChild(input);
-            calcWrap.appendChild(unitSpan);
-            wrapper.appendChild(calcWrap);
+            bodyHtml = `
+              <div class="calc-input-wrap">
+                <input type="text" id="input_${item.id}" placeholder="Escriba el valor numérico (ej.: 1,5)" autocomplete="off" />
+                <span class="calc-unit">Unidad: ${item.unitText}</span>
+              </div>
+            `;
           }
 
-          const fb = document.createElement("div");
-          fb.className = "feedback";
-          fb.id = "fb_" + q.id;
-          wrapper.appendChild(fb);
+          const figureHtml = item.image
+            ? `
+              <div class="q-diagram-wrap">
+                <img src="${item.image}" alt="${escapeHtml(item.imageAlt || "")}" />
+                ${item.caption ? `<div class="q-diagram-cap">${escapeHtml(item.caption)}</div>` : ""}
+              </div>
+            `
+            : "";
 
-          container.appendChild(wrapper);
+          box.innerHTML = `
+            <div class="q-meta">
+              <span class="q-badge">Consigna ${idx + 1}</span>
+              <span class="q-badge level">${item.eje}</span>
+              <span class="q-badge level">${item.dificultad}</span>
+            </div>
+            <div class="question-title">${item.prompt}</div>
+            ${figureHtml}
+            ${bodyHtml}
+            <div class="feedback-msg" id="fb-${item.id}"></div>
+          `;
+
+          container.appendChild(box);
+
+          if (idx < activeList.length - 1) {
+            const hr = document.createElement("hr");
+            hr.className = "q-divider";
+            container.appendChild(hr);
+          }
         });
       }
 
-      async function sendToGoogleSheet() {
-        const statusEl = document.getElementById("sheetSyncStatus");
-        statusEl.className = "sheet-status sending";
-        statusEl.textContent = "Registrando respuestas en la hoja de cálculo de respaldo...";
+      /* ================= CALIFICACIÓN Y ENVÍO A PLANILLA ================= */
+      document.getElementById("evalForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const activeList = getActiveConsignas();
+        let aciertos = 0;
+        const detalle = [];
 
-        const answersSummary = state.answersLog
-          .map((item) => `C${item.num}: ${item.studentAnswer} [${item.isCorrect ? "OK" : "REV"}]`)
+        activeList.forEach((item, idx) => {
+          const box = document.querySelector(`.question-box[data-qid="${item.id}"]`);
+          const fb = document.getElementById(`fb-${item.id}`);
+          let isCorrect = false;
+          let respuestaElegida = "Sin responder";
+          let respuestaCorrecta = "";
+
+          if (item.options) {
+            const checked = document.querySelector(`input[name="${item.id}"]:checked`);
+            const chosenId = checked ? checked.value : "";
+            isCorrect = chosenId === item.correctId;
+            if (isCorrect) aciertos++;
+
+            box.querySelectorAll(".opt-label").forEach((lbl) => {
+              lbl.classList.remove("correct", "incorrect");
+              const val = lbl.dataset.opt;
+              if (state.autoGrade) {
+                if (val === item.correctId) lbl.classList.add("correct");
+                else if (val === chosenId && !isCorrect) lbl.classList.add("incorrect");
+              }
+            });
+
+            const opts = renderedChoices[item.id] || item.options;
+            const chosenObj = opts.find((o) => o.id === chosenId);
+            const correctObj = item.options.find((o) => o.id === item.correctId);
+            respuestaElegida = chosenObj ? stripTags(chosenObj.text) : "Sin responder";
+            respuestaCorrecta = correctObj ? stripTags(correctObj.text) : "";
+          } else {
+            const raw = document.getElementById(`input_${item.id}`).value;
+            const num = parseDecimal(raw);
+            isCorrect = Number.isFinite(num) && Math.abs(num - item.answer) <= item.tolerance;
+            if (isCorrect) aciertos++;
+
+            respuestaElegida = raw.trim() ? `${raw.trim()} (${item.unitText})` : "Sin responder";
+            respuestaCorrecta = `${formatDecimal(item.answer, 2)} (${item.unitText})`;
+          }
+
+          if (state.autoGrade) {
+            fb.className = `feedback-msg show ${isCorrect ? "ok" : "err"}`;
+            fb.innerHTML = `<strong>${isCorrect ? "Correcto (2,0 pts):" : "Revisa este análisis (0,0 pts):"}</strong> ${item.feedback}`;
+          } else {
+            fb.className = "feedback-msg show info";
+            fb.innerHTML = `<strong>Respuesta registrada:</strong> Guardada para comprobante y ticket en PDF.`;
+          }
+
+          detalle.push({
+            id: item.id,
+            num: `Consigna ${idx + 1}`,
+            eje: item.eje,
+            correcto: isCorrect,
+            consignaTexto: stripTags(item.prompt),
+            imageSrc: item.image || "",
+            caption: item.caption || "",
+            respuestaElegida,
+            respuestaCorrecta,
+            retroalimentacion: stripTags(item.feedback)
+          });
+        });
+
+        const nota = (aciertos / activeList.length) * 10;
+        const orientTag = isCienciasDeLaVida() ? "CV" : "CT";
+        const codigo =
+          `CCE-${orientTag}-` +
+          Date.now().toString(36).toUpperCase() +
+          "-" +
+          Math.random().toString(36).substring(2, 6).toUpperCase();
+
+        const answersSummary = detalle
+          .map((d, i) => `C${i + 1}: ${d.respuestaElegida} [${d.correcto ? "OK" : "REV"}]`)
           .join(" | ");
 
-        const payload = {
-          studentName: state.registeredMode && state.studentName ? state.studentName : "Sin registro",
-          group: state.group || "No especificado",
-          orientation: state.orientation || "General",
-          activityName: state.activityName,
+        lastResult = {
+          fechaHora: new Date().toISOString(),
+          codigoComprobante: codigo,
+          estudiante: state.nombre.trim() || "Exploración libre",
+          curso: state.curso,
+          grupo: state.grupo,
+          orientacion: state.orientacion,
+          actividad: state.actividad,
+          tarea: state.tarea,
           autoGrade: state.autoGrade,
-          scoreTen: formatDecimal(state.scoreTen, 1),
-          correctCount: state.correctCount,
-          totalCount: state.totalCount,
-          receiptCode: state.receiptCode,
-          answersSummary: answersSummary
+          nota: formatGrade(nota),
+          aciertos: `${aciertos}/${activeList.length}`,
+          respuestas: detalle
         };
 
-        try {
-          await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          statusEl.className = "sheet-status ok";
-          statusEl.textContent = "Envío completado a la hoja de cálculo de respaldo. Conserve también su comprobante y ticket PNG.";
-        } catch (err) {
-          statusEl.className = "sheet-status err";
-          statusEl.textContent = "No se pudo confirmar la conexión con la hoja de cálculo; descargue su ticket PNG y copie el código de comprobante.";
-        }
-      }
+        document.getElementById("notaFinal").textContent = state.autoGrade
+          ? `Calificación: ${formatGrade(nota)} / 10`
+          : `Evaluación registrada (${activeList.length} consignas)`;
+        document.getElementById("resumenAciertos").textContent = state.autoGrade
+          ? `Respuestas correctas: ${aciertos} de ${activeList.length} · 2,0 pts c/u (${state.orientacion}). Copia el código para Classroom o CREA y descarga tu ticket en PDF con los esquemas.`
+          : `Respuestas registradas (${state.orientacion}). Copia el código para Classroom o CREA y descarga tu ticket en PDF.`;
+        document.getElementById("codigoCierre").textContent = codigo;
+        document.getElementById("comprobanteCard").classList.add("visible");
 
-      function evaluateForm() {
-        const active = getActiveQuestions();
-        let correct = 0;
-        const log = [];
-
-        active.forEach((q, idx) => {
-          const fb = document.getElementById("fb_" + q.id);
-          fb.className = "feedback show";
-
-          if (q.options) {
-            const selected = document.querySelector(`input[name="${q.id}"]:checked`);
-            const chosenIdx = selected ? Number(selected.value) : null;
-            const chosenText = chosenIdx !== null ? q.options[chosenIdx] : "Sin responder";
-            const isCorrect = chosenIdx === q.correctIndex;
-            if (isCorrect) correct++;
-
-            fb.classList.add(state.autoGrade ? (isCorrect ? "ok" : "err") : "info");
-            fb.textContent = state.autoGrade
-              ? (isCorrect ? "Correcto (2,0 pts). " : "Revisar (0,0 pts). ") + q.feedback
-              : "Respuesta registrada para envío/ticket (calificación automática desactivada).";
-
-            log.push({
-              num: idx + 1,
-              kind: q.kind,
-              prompt: q.prompt,
-              image: q.image,
-              studentAnswer: chosenText,
-              correctAnswer: q.options[q.correctIndex],
-              feedback: q.feedback,
-              isCorrect
+        const estadoPlanilla = document.getElementById("estadoPlanilla");
+        if (APPS_SCRIPT_URL && APPS_SCRIPT_URL.startsWith("https://")) {
+          estadoPlanilla.textContent = "Enviando registro a la planilla...";
+          try {
+            const payload = {
+              studentName: lastResult.estudiante,
+              group: lastResult.grupo,
+              orientation: orientTag,
+              activityName: lastResult.actividad,
+              autoGrade: lastResult.autoGrade,
+              scoreTen: lastResult.nota,
+              correctCount: aciertos,
+              totalCount: activeList.length,
+              receiptCode: codigo,
+              answersSummary,
+              ...lastResult
+            };
+            await fetch(APPS_SCRIPT_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify(payload)
             });
-          } else {
-            const raw = document.getElementById("input_" + q.id).value;
-            const num = parseDecimal(raw);
-            const isCorrect = Number.isFinite(num) && Math.abs(num - q.answer) <= q.tolerance;
-            if (isCorrect) correct++;
-
-            fb.classList.add(state.autoGrade ? (isCorrect ? "ok" : "err") : "info");
-            fb.textContent = state.autoGrade
-              ? (isCorrect ? "Correcto (2,0 pts). " : "Revisar (0,0 pts). ") + q.feedback
-              : "Valor registrado para envío/ticket (calificación automática desactivada).";
-
-            log.push({
-              num: idx + 1,
-              kind: q.kind,
-              prompt: q.prompt,
-              image: q.image,
-              studentAnswer: raw.trim() ? `${raw.trim()} (${q.unitText})` : "Sin responder",
-              correctAnswer: `${formatDecimal(q.answer, 2)} (${q.unitText})`,
-              feedback: q.feedback,
-              isCorrect
-            });
+            estadoPlanilla.textContent = "Registro enviado a la planilla mediante Google Apps Script.";
+          } catch (_) {
+            estadoPlanilla.textContent = "No se pudo confirmar el envío a la planilla; conserva tu código y tu ticket en PDF.";
           }
+        } else {
+          estadoPlanilla.textContent = "Respaldo local listo.";
+        }
+
+        document.getElementById("comprobanteCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      document.getElementById("btnCopiarCodigo").addEventListener("click", () => {
+        const code = document.getElementById("codigoCierre").textContent;
+        navigator.clipboard?.writeText(code);
+        document.getElementById("btnCopiarCodigo").textContent = "✅ Copiado";
+        setTimeout(() => {
+          document.getElementById("btnCopiarCodigo").textContent = "📋 Copiar código";
+        }, 1600);
+      });
+
+      document.getElementById("btnLimpiar").addEventListener("click", () => {
+        document.getElementById("evalForm").reset();
+        document.querySelectorAll(".opt-label").forEach((lbl) => {
+          lbl.classList.remove("correct", "incorrect");
+        });
+        document.querySelectorAll(".feedback-msg").forEach((fb) => {
+          fb.className = "feedback-msg";
+          fb.innerHTML = "";
+        });
+        document.getElementById("comprobanteCard").classList.remove("visible");
+        lastResult = null;
+      });
+
+      /* ================= TICKET DE SALIDA EN PDF (A4) CON ESQUEMAS ================= */
+      document.getElementById("btnDescargarPDF").addEventListener("click", () => {
+        if (!lastResult) return;
+
+        const fechaHoraUY = new Date().toLocaleString("es-UY", {
+          dateStyle: "short",
+          timeStyle: "short"
         });
 
-        const total = active.length; // 5
-        const scoreTen = (correct / total) * 10; // cada acierto suma 2,0 puntos hasta 10
-        const stamp = Date.now().toString(36).toUpperCase();
-        const code = `CLS-${(state.orientation || "GRL")}-${stamp}`;
+        const filasHtml = lastResult.respuestas
+          .map((d) => {
+            const claseEstado = lastResult.autoGrade ? (d.correcto ? "ok" : "err") : "info";
+            const textoEstado = lastResult.autoGrade ? (d.correcto ? "Correcta" : "A revisar") : "Registrada";
+            const dibujoHtml = d.imageSrc
+              ? `
+                <div class="dibujo-box">
+                  <img src="${d.imageSrc}" alt="" />
+                  ${d.caption ? `<div class="dibujo-cap">${escapeHtml(d.caption)}</div>` : ""}
+                </div>
+              `
+              : "";
 
-        state.submitted = true;
-        state.correctCount = correct;
-        state.totalCount = total;
-        state.scoreTen = scoreTen;
-        state.receiptCode = code;
-        state.answersLog = log;
+            return `
+              <div class="bloque-item">
+                <div class="item-top">
+                  <span class="item-titulo">${escapeHtml(d.num)} · ${escapeHtml(d.eje)}</span>
+                  <span class="estado ${claseEstado}">${textoEstado}</span>
+                </div>
+                <div class="item-texto"><strong>Consigna:</strong> ${escapeHtml(d.consignaTexto)}</div>
+                ${dibujoHtml}
+                <div class="item-detalle">
+                  <div><strong>Respuesta elegida:</strong> ${escapeHtml(d.respuestaElegida)}</div>
+                  <div><strong>Respuesta correcta:</strong> ${escapeHtml(d.respuestaCorrecta)}</div>
+                  <div class="retro"><strong>Retroalimentación:</strong> ${escapeHtml(d.retroalimentacion)}</div>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
 
-        const summary = document.getElementById("summaryBox");
-        const details = document.getElementById("summaryDetails");
-        summary.classList.add("show");
+        const notaDisplay = lastResult.autoGrade
+          ? `${escapeHtml(lastResult.nota)} / 10`
+          : "Registrado";
 
-        const alumnoTexto = state.registeredMode && state.studentName ? state.studentName : "Sin registro";
-        const grupoTexto = state.group || "No especificado";
-        const califHtml = state.autoGrade
-          ? `<p><strong>Calificación automática:</strong> ${formatDecimal(scoreTen, 1)} / 10 (${correct} de ${total} consignas acertadas · 2,0 pts c/u)</p>`
-          : `<p><strong>Calificación automática:</strong> Desactivada por configuración (${total} consignas registradas)</p>`;
+        const docPdf = `
+          <!DOCTYPE html>
+          <html lang="es">
+          <head>
+            <meta charset="UTF-8" />
+            <title>Ticket_PDF_${escapeHtml(lastResult.codigoComprobante)}</title>
+            <style>
+              @page {
+                size: A4 portrait;
+                margin: 13mm 14mm;
+              }
+              * { box-sizing: border-box; }
+              body {
+                font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+                color: #0f172a;
+                margin: 0;
+                padding: 0;
+                font-size: 9.5pt;
+                line-height: 1.36;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+              }
+              .encabezado {
+                border-bottom: 2px solid #1d4ed8;
+                padding-bottom: 7px;
+                margin-bottom: 9px;
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-end;
+                gap: 12px;
+              }
+              .docente {
+                color: #1d4ed8;
+                font-weight: 700;
+                font-size: 9.2pt;
+              }
+              h1 {
+                margin: 2px 0 0;
+                font-size: 13.5pt;
+                color: #0f172a;
+              }
+              .nota-card {
+                background: #f1f5f9;
+                border: 1.5px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 6px 12px;
+                text-align: right;
+              }
+              .nota-num {
+                font-size: 12.5pt;
+                font-weight: 800;
+                color: #1d4ed8;
+              }
+              .datos-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 4px 16px;
+                background: #f8fafc;
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 8px 12px;
+                margin-bottom: 9px;
+                font-size: 9pt;
+              }
+              .mono {
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-weight: 700;
+              }
+              .bloque-item {
+                border: 1px solid #cbd5e1;
+                border-radius: 8px;
+                padding: 7px 10px;
+                margin-bottom: 8px;
+                break-inside: avoid;
+                page-break-inside: avoid;
+              }
+              .item-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 8px;
+                margin-bottom: 3px;
+              }
+              .item-titulo {
+                font-weight: 700;
+                color: #1d4ed8;
+                font-size: 9.3pt;
+              }
+              .estado {
+                font-size: 8pt;
+                font-weight: 700;
+                padding: 1px 7px;
+                border-radius: 999px;
+                white-space: nowrap;
+              }
+              .estado.ok {
+                background: #dcfce7;
+                color: #15803d;
+              }
+              .estado.err {
+                background: #fee2e2;
+                color: #b91c1c;
+              }
+              .estado.info {
+                background: #dbeafe;
+                color: #1d4ed8;
+              }
+              .item-texto {
+                font-size: 9pt;
+                margin-bottom: 5px;
+              }
+              .dibujo-box {
+                background: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                padding: 5px 8px;
+                margin-bottom: 5px;
+                text-align: center;
+              }
+              .dibujo-box img {
+                width: 100%;
+                max-width: 310px;
+                height: auto;
+                display: inline-block;
+              }
+              .dibujo-cap {
+                font-size: 7.8pt;
+                color: #475569;
+                margin-top: 2px;
+              }
+              .item-detalle {
+                background: #f8fafc;
+                border-radius: 6px;
+                padding: 5px 8px;
+                font-size: 8.7pt;
+                color: #334155;
+              }
+              .retro {
+                margin-top: 2px;
+                color: #0f172a;
+              }
+              .pie {
+                margin-top: 9px;
+                text-align: center;
+                font-size: 8.2pt;
+                color: #475569;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="encabezado">
+              <div>
+                <div class="docente">Prof. Ernesto Medeiros · Física · Ticket de Salida</div>
+                <h1>${escapeHtml(lastResult.actividad)}</h1>
+              </div>
+              <div class="nota-card">
+                <div class="nota-num">${notaDisplay}</div>
+                <div style="font-size:8.4pt;">Aciertos: ${escapeHtml(lastResult.aciertos)}</div>
+              </div>
+            </div>
 
-        details.innerHTML = `
-          <p><strong>Participante:</strong> ${alumnoTexto} · <strong>Grupo:</strong> ${grupoTexto}</p>
-          ${califHtml}
-          <div><strong>Código de comprobante:</strong></div>
-          <div class="code-pill">${code}</div>
-          <p class="note-muted">Descargue el ticket PNG completo (con consignas y dibujos) para imprimir o pegar como respaldo de su tarea.</p>
+            <div class="datos-grid">
+              <div><strong>Estudiante:</strong> ${escapeHtml(lastResult.estudiante)}</div>
+              <div><strong>Código:</strong> <span class="mono">${escapeHtml(lastResult.codigoComprobante)}</span></div>
+              <div><strong>Curso y grupo:</strong> ${escapeHtml(lastResult.curso)} · ${escapeHtml(lastResult.grupo)}</div>
+              <div><strong>Orientación:</strong> ${escapeHtml(lastResult.orientacion)}</div>
+              <div><strong>Fecha y hora:</strong> ${escapeHtml(fechaHoraUY)}</div>
+              <div><strong>Tarea:</strong> ${escapeHtml(lastResult.tarea || "Cargas en campos eléctricos")}</div>
+            </div>
+
+            ${filasHtml}
+
+            <div class="pie">
+              Ticket de salida generado automáticamente · Elige "Guardar como PDF" (A4) en la ventana de impresión.
+            </div>
+
+            <script>
+              window.addEventListener("load", function () {
+                setTimeout(function () { window.print(); }, 250);
+              });
+            <\/script>
+          </body>
+          </html>
         `;
 
-        sendToGoogleSheet();
-      }
-
-      function wrapLines(ctx, text, maxWidth) {
-        const words = String(text || "").split(/\s+/).filter(Boolean);
-        const lines = [];
-        let line = "";
-        for (const w of words) {
-          const test = line ? `${line} ${w}` : w;
-          if (ctx.measureText(test).width > maxWidth && line) {
-            lines.push(line);
-            line = w;
-          } else {
-            line = test;
-          }
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.open();
+          win.document.write(docPdf);
+          win.document.close();
+        } else {
+          alert("Habilita las ventanas emergentes en tu navegador para generar el ticket en PDF.");
         }
-        if (line) lines.push(line);
-        return lines;
-      }
-
-      function loadImageForCanvas(src) {
-        return new Promise((resolve) => {
-          if (!src) return resolve(null);
-          const img = new Image();
-          img.onload = () => resolve(img);
-          img.onerror = () => resolve(null);
-          img.src = src;
-        });
-      }
-
-      async function downloadTicketPng() {
-        if (!state.submitted) evaluateForm();
-
-        const width = 940;
-        const marginX = 36;
-        const contentWidth = width - marginX * 2;
-        const lineStep = 21;
-
-        const loadedImgs = await Promise.all(
-          state.answersLog.map((item) => loadImageForCanvas(item.image))
-        );
-
-        const measureCanvas = document.createElement("canvas");
-        measureCanvas.width = width;
-        measureCanvas.height = 400;
-        const mctx = measureCanvas.getContext("2d");
-
-        let totalHeight = 165;
-        state.answersLog.forEach((item, i) => {
-          mctx.font = "bold 14px sans-serif";
-          const promptLines = wrapLines(mctx, `${item.num}. ${item.kind} — ${item.prompt}`, contentWidth - 12);
-
-          mctx.font = "13px sans-serif";
-          const ansLines = wrapLines(mctx, `Respuesta: ${item.studentAnswer}`, contentWidth - 24);
-          const refLines = wrapLines(mctx, `Referencia / retroalimentación: ${item.correctAnswer} — ${item.feedback}`, contentWidth - 24);
-
-          const img = loadedImgs[i];
-          const imgBoxHeight = img ? 168 : 0;
-
-          totalHeight += 18 + promptLines.length * lineStep + imgBoxHeight + ansLines.length * lineStep + refLines.length * lineStep + 28;
-        });
-        totalHeight += 48;
-
-        const canvas = document.createElement("canvas");
-        canvas.width = width;
-        canvas.height = totalHeight;
-        const ctx = canvas.getContext("2d");
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, width, totalHeight);
-
-        ctx.fillStyle = "#0f5c9e";
-        ctx.fillRect(0, 0, width, 12);
-
-        ctx.fillStyle = "#16202a";
-        ctx.font = "bold 22px sans-serif";
-        ctx.fillText("Respaldo de tarea — Física (Campos Eléctricos Uniformes)", marginX, 46);
-
-        ctx.font = "14px sans-serif";
-        ctx.fillStyle = "#334155";
-        ctx.fillText(`Docente: Prof. Ernesto Medeiros | Escala: 0 a 10 | Código: ${state.receiptCode}`, marginX, 72);
-        ctx.fillText(
-          `Participante: ${state.registeredMode && state.studentName ? state.studentName : "Sin registro"} | Grupo: ${state.group || "No especificado"} | Orientación: ${state.orientation || "General"}`,
-          marginX,
-          94
-        );
-
-        const gradeLine = state.autoGrade
-          ? `Calificación: ${formatDecimal(state.scoreTen, 1)} / 10 (${state.correctCount} de ${state.totalCount} acertadas)`
-          : `Calificación automática: Desactivada (${state.totalCount} consignas registradas)`;
-        ctx.font = "bold 15px sans-serif";
-        ctx.fillStyle = "#0f5c9e";
-        ctx.fillText(gradeLine, marginX, 120);
-
-        ctx.strokeStyle = "#cbd5e1";
-        ctx.beginPath();
-        ctx.moveTo(marginX, 136);
-        ctx.lineTo(width - marginX, 136);
-        ctx.stroke();
-
-        let y = 160;
-        state.answersLog.forEach((item, i) => {
-          ctx.font = "bold 14px sans-serif";
-          const promptLines = wrapLines(ctx, `${item.num}. ${item.kind} — ${item.prompt}`, contentWidth - 12);
-
-          ctx.font = "13px sans-serif";
-          const ansLines = wrapLines(ctx, `Respuesta: ${item.studentAnswer}`, contentWidth - 24);
-          const refText = state.autoGrade
-            ? `${item.isCorrect ? "Correcta" : "A revisar"} — Referencia: ${item.correctAnswer} | ${item.feedback}`
-            : `Referencia: ${item.correctAnswer} | ${item.feedback}`;
-          const refLines = wrapLines(ctx, refText, contentWidth - 24);
-
-          const img = loadedImgs[i];
-          const imgDrawW = 360;
-          const imgDrawH = 146;
-          const imgBoxHeight = img ? imgDrawH + 18 : 0;
-
-          const cardH = 14 + promptLines.length * lineStep + imgBoxHeight + ansLines.length * lineStep + refLines.length * lineStep + 14;
-
-          ctx.fillStyle = "#f8fafc";
-          ctx.strokeStyle = "#cbd5e1";
-          ctx.lineWidth = 1;
-          ctx.fillRect(marginX, y - 6, contentWidth, cardH);
-          ctx.strokeRect(marginX, y - 6, contentWidth, cardH);
-
-          let curY = y + 12;
-          ctx.fillStyle = "#0f172a";
-          ctx.font = "bold 14px sans-serif";
-          promptLines.forEach((ln) => {
-            ctx.fillText(ln, marginX + 10, curY);
-            curY += lineStep;
-          });
-
-          if (img) {
-            curY += 6;
-            const imgX = marginX + Math.round((contentWidth - imgDrawW) / 2);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(imgX - 6, curY - 4, imgDrawW + 12, imgDrawH + 8);
-            ctx.strokeRect(imgX - 6, curY - 4, imgDrawW + 12, imgDrawH + 8);
-            ctx.drawImage(img, imgX, curY, imgDrawW, imgDrawH);
-            curY += imgDrawH + 12;
-          } else {
-            curY += 4;
-          }
-
-          ctx.font = "13px sans-serif";
-          ctx.fillStyle = "#334155";
-          ansLines.forEach((ln) => {
-            ctx.fillText(ln, marginX + 16, curY);
-            curY += lineStep;
-          });
-
-          ctx.fillStyle = state.autoGrade ? (item.isCorrect ? "#146c43" : "#a61b29") : "#0f5c9e";
-          refLines.forEach((ln) => {
-            ctx.fillText(ln, marginX + 16, curY);
-            curY += lineStep;
-          });
-
-          y += cardH + 14;
-        });
-
-        const link = document.createElement("a");
-        link.download = `respaldo-tarea-${state.receiptCode.toLowerCase()}.png`;
-        link.href = canvas.toDataURL("image/png");
-        link.click();
-      }
-
-      document.getElementById("themeToggle").addEventListener("click", (e) => {
-        document.body.classList.toggle("dark");
-        e.target.textContent = document.body.classList.contains("dark") ? "Modo claro" : "Modo oscuro";
       });
 
-      document.getElementById("btnTeacherClarification").addEventListener("click", () => {
-        document.getElementById("teacherPanel").classList.toggle("show");
-      });
-
-      document.getElementById("btnEnterNoReg").addEventListener("click", () => openFormScreen(false));
-      document.getElementById("btnEnterWithReg").addEventListener("click", () => openFormScreen(true));
-      document.getElementById("btnBackStart").addEventListener("click", backToStartScreen);
-
-      document.getElementById("btnSubmit").addEventListener("click", evaluateForm);
-      document.getElementById("btnReset").addEventListener("click", () => {
-        state.submitted = false;
-        document.getElementById("summaryBox").classList.remove("show");
-        renderQuestions();
-      });
-      document.getElementById("btnDownloadTicket").addEventListener("click", downloadTicketPng);
-      document.getElementById("btnCopyCode").addEventListener("click", () => {
-        if (!state.receiptCode) return;
-        navigator.clipboard?.writeText(state.receiptCode);
-        document.getElementById("btnCopyCode").textContent = "Código copiado";
-        setTimeout(() => {
-          document.getElementById("btnCopyCode").textContent = "Copiar código de cierre";
-        }, 1800);
-      });
-
-      syncHeaderAndControls();
-      renderQuestions();
+      refreshHeaderMeta();
+      renderConsignas();
     })();
   </script>
 </body>
